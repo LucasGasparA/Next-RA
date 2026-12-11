@@ -27,6 +27,14 @@ describe('pyFormat', () => {
     expect(pyMean([0.1, 0.2, 0.3]).value).toBe(0.2); // naive sum/len gives 0.20000000000000004
   });
 
+  it('pyMean handles a zero score among others (was Infinity)', () => {
+    expect(pyMean([0, 8, 10])).toEqual({ value: 6, isInt: true });
+    expect(pyMean([0, 7, 8])).toEqual({ value: 5, isInt: true });
+    expect(pyMean([0, 0, 10, 9, 8])).toEqual({ value: 5.4, isInt: false });
+    expect(pyMean([0, 5.5])).toEqual({ value: 2.75, isInt: false });
+    expect(Number.isFinite(pyMean([0, 1e-300, 10]).value)).toBe(true);
+  });
+
   it('iso helpers use local fields, no ms when zero', () => {
     expect(isoSeconds(new Date(2026, 0, 2, 3, 4, 5, 678))).toBe('2026-01-02T03:04:05');
     expect(isoDefault(new Date(2026, 0, 2, 3, 4, 5))).toBe('2026-01-02T03:04:05');

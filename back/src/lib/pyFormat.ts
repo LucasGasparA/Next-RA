@@ -77,10 +77,21 @@ export function pyMean(values: number[]): { value: number; isInt: boolean } {
   if (num === 0n) return { value: 0, isInt: allInt };
   const negative = num < 0n;
   const a = negative ? -num : num;
-  const k = Math.max(0, bitLength(den) - bitLength(a) + 66);
-  const scaled = a << BigInt(k);
-  const q = scaled / den;
-  const sticky = scaled % den === 0n ? 0n : 1n;
+  // Scale so the quotient has ~66 significant bits whatever the exponent spread
+  // (a 0 score decomposes with exp -1074, which used to make q overflow to Infinity).
+  const k = bitLength(den) - bitLength(a) + 66;
+  let q: bigint;
+  let rem: bigint;
+  if (k >= 0) {
+    const scaled = a << BigInt(k);
+    q = scaled / den;
+    rem = scaled % den;
+  } else {
+    const d = den << BigInt(-k);
+    q = a / d;
+    rem = a % d;
+  }
+  const sticky = rem === 0n ? 0n : 1n;
   const value = ldexp(Number((q << 1n) | sticky), minExp - k - 1);
   const isInt = allInt && exactIntMean(values);
   return { value: negative ? -value : value, isInt };
