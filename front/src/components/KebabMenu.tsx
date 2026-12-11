@@ -11,9 +11,11 @@ interface Props {
   user: Me;
   onRefresh: () => Promise<void>;
   onOpenToken: () => void;
+  onOpenReport: () => void;
+  onOpenSettings: () => void;
 }
 
-export function KebabMenu({ user, onRefresh, onOpenToken }: Props) {
+export function KebabMenu({ user, onRefresh, onOpenToken, onOpenReport, onOpenSettings }: Props) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, right: 8 });
   const [refreshing, setRefreshing] = useState(false);
@@ -109,6 +111,26 @@ export function KebabMenu({ user, onRefresh, onOpenToken }: Props) {
             </button>
             <button type="button" className="btn btn-refresh" disabled={refreshing} onClick={() => void refresh()}>
               {refreshing ? 'Atualizando...' : 'Atualizar agora'}
+            </button>
+            <button
+              type="button"
+              className="kebab-item"
+              onClick={() => {
+                close();
+                onOpenReport();
+              }}
+            >
+              Gerar relatório
+            </button>
+            <button
+              type="button"
+              className="kebab-item"
+              onClick={() => {
+                close();
+                onOpenSettings();
+              }}
+            >
+              Configurações
             </button>
             <div className="kebab-links">
               <span className="kebab-item" style={{ cursor: 'default' }}>

@@ -54,3 +54,8 @@ export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
 };
+
+/** Texto de um erro para os toasts ("Erro ao salvar ...: " + isto). */
+export function errMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}

@@ -4,7 +4,10 @@ import { useNavigate } from 'react-router';
 import { api } from '../api';
 import { DashboardFooter, HeroStrip, StatusLine } from '../components/DashboardChrome';
 import { Dock, loadTab, saveTab, TABS, type TabId } from '../components/Dock';
+import { ReportModal } from '../components/ReportModal';
+import { SettingsModal } from '../components/SettingsModal';
 import { TokenModal } from '../components/TokenModal';
+import { ComplaintsTab } from '../tabs/ComplaintsTab';
 import { useDashboard } from '../hooks/useMe';
 import { GeneralTab } from '../tabs/GeneralTab';
 import { MonthlyTab } from '../tabs/MonthlyTab';
@@ -23,7 +26,7 @@ function TabContent({ id, data, snapshots }: { id: TabId; data: DashboardData; s
     case 'ra1000':
       return <Ra1000Tab data={data} />;
     case 'reclamacoes':
-      return null; // Task 10
+      return <ComplaintsTab data={data} />;
   }
 }
 
@@ -33,6 +36,8 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<TabId>(loadTab);
   const [tokenOpen, setTokenOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const d = dash.data;
   const needsSetup = d !== undefined && !d.hasToken && !d.demo;
@@ -67,7 +72,15 @@ export function DashboardPage() {
   return (
     <>
       <div className="bg-glow"></div>
-      <Dock tab={tab} onTab={selectTab} user={d.user} onRefresh={refresh} onOpenToken={() => setTokenOpen(true)} />
+      <Dock
+        tab={tab}
+        onTab={selectTab}
+        user={d.user}
+        onRefresh={refresh}
+        onOpenToken={() => setTokenOpen(true)}
+        onOpenReport={() => setReportOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
       <div className="wrap">
         <StatusLine data={d.data} />
         <HeroStrip data={d.data} />
@@ -79,6 +92,8 @@ export function DashboardPage() {
         <DashboardFooter />
       </div>
       <TokenModal open={tokenOpen} onClose={() => setTokenOpen(false)} />
+      <ReportModal open={reportOpen} onClose={() => setReportOpen(false)} />
+      <SettingsModal data={d.data} open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>
   );
 }

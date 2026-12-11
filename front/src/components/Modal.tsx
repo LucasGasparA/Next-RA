@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type FormEvent, type ReactNode } from 'react';
 
 interface Props {
   open: boolean;
@@ -6,9 +6,11 @@ interface Props {
   title?: string;
   wide?: boolean;
   children: ReactNode;
+  /** Com onSubmit o corpo vira um <form class="modal-form"> (como nos modais de formulário do Python). */
+  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
 }
 
-export function Modal({ open, onClose, title, wide, children }: Props) {
+export function Modal({ open, onClose, title, wide, children, onSubmit }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -17,6 +19,12 @@ export function Modal({ open, onClose, title, wide, children }: Props) {
     if (open && !dlg.open) dlg.showModal();
     if (!open && dlg.open) dlg.close();
   }, [open]);
+
+  const heading = title && (
+    <p className="panel-title" style={{ marginBottom: 6 }}>
+      {title}
+    </p>
+  );
 
   return (
     <dialog
@@ -27,16 +35,18 @@ export function Modal({ open, onClose, title, wide, children }: Props) {
         if (e.target === ref.current) onClose();
       }}
     >
-      {open && (
-        <div className="modal-form">
-          {title && (
-            <p className="panel-title" style={{ marginBottom: 6 }}>
-              {title}
-            </p>
-          )}
-          {children}
-        </div>
-      )}
+      {open &&
+        (onSubmit ? (
+          <form className="modal-form" onSubmit={onSubmit}>
+            {heading}
+            {children}
+          </form>
+        ) : (
+          <div className="modal-form">
+            {heading}
+            {children}
+          </div>
+        ))}
     </dialog>
   );
 }

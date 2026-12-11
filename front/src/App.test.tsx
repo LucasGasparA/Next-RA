@@ -84,6 +84,18 @@ describe('menu kebab', () => {
     expect(screen.getByText('Acessos e permissões')).toBeInTheDocument();
     expect(screen.getByText('Trocar token')).toBeInTheDocument();
   });
+
+  it('ordem do Python e Configurações abre o modal', async () => {
+    mockApi('usuario');
+    renderAt('/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Mais opções' }));
+    const menu = document.querySelector('.kebab-menu')!;
+    const items = [...menu.querySelectorAll(':scope > button')].map((b) => b.textContent);
+    expect(items).toEqual(['Mudar para tema claro', 'Atualizar agora', 'Gerar relatório', 'Configurações']);
+    await userEvent.click(screen.getByText('Configurações'));
+    expect(document.querySelector('.kebab-menu')).toBeNull();
+    expect(document.querySelector('dialog[open] .panel-title')?.textContent).toBe('Configurações');
+  });
 });
 
 describe('dock', () => {
