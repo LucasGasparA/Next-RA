@@ -17,8 +17,8 @@ _(preencher)_
 **Origem da reclamação (Ago/26 → Set/26):**
 
 - Aluno: 1 → 2
-- Produto: 2 → 0
 - CSM: 1 → 1
+- Produto: 2 → 0
 - Comercial: 1 → 0
 - Suporte Técnico: 0 → 1
 

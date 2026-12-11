@@ -4,21 +4,27 @@ Uso: python scripts/golden/make_golden.py   (saída em back/test/golden/)
 """
 import copy
 import json
-import os
+import re
 import sys
 from datetime import datetime as _real_datetime
 from pathlib import Path
 
-# main.py ordena origens empatadas iterando um set de str (ordem depende do hash
-# randomizado). Fixa a seed re-executando o processo para a saída ser estável.
-if os.environ.get("PYTHONHASHSEED") != "0":
-    import subprocess
-
-    sys.exit(subprocess.call([sys.executable, *sys.argv], env={**os.environ, "PYTHONHASHSEED": "0"}))
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import main  # noqa: E402
+
+
+def _sorted_tiebreak(iterable, *, key=None, reverse=False):
+    """main.py ordena origens por contagem iterando um set de str (ordem de
+    empate dependente do hash). Regra explícita da fixture: empates por nome
+    ascendente (codepoint). Só age em listas de str com key; resto = builtin."""
+    items = list(iterable)
+    if key is not None and not reverse and all(isinstance(i, str) for i in items):
+        items = sorted(items)  # builtin: nome ascendente antes do sort estável
+    return sorted(items, key=key, reverse=reverse)
+
+
+main.sorted = _sorted_tiebreak
 
 OUT = ROOT / "back" / "test" / "golden"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -110,6 +116,18 @@ def build_db() -> dict:
     return db
 
 
+def assert_origin_order(md: str) -> None:
+    m = re.search(r"\*\*Origem da reclamação.*?\*\*\n\n((?:- .*\n)+)", md)
+    if not m:
+        assert "_(nenhuma origem marcada)_" in md, "bloco de origens não encontrado"
+        return
+    got = []
+    for ln in m.group(1).splitlines():
+        mm = re.match(r"- (.*): (\d+) → (\d+)$", ln)
+        got.append((-(int(mm.group(2)) + int(mm.group(3))), mm.group(1)))
+    assert got == sorted(got), f"ordem de origens inválida: {got}"
+
+
 def main_():
     db = build_db()
     write_json("db.json", db)
@@ -117,7 +135,9 @@ def main_():
         now = freeze(iso)
         d = copy.deepcopy(db)
         write_json(f"dashboard_{case}.json", main.build_dashboard_data(d, now))
-        write_text(f"report_{case}.md", main.generate_coordinator_report_markdown(d, now))
+        report = main.generate_coordinator_report_markdown(d, now)
+        assert_origin_order(report)
+        write_text(f"report_{case}.md", report)
         rows = main.filter_complaints_for_export(d, "2026-04-01", None, None, None, None)
         labels = main.combined_status_labels(d["custom_statuses"])
         write_text(f"export_{case}.csv", main.generate_complaints_csv(rows, labels))
