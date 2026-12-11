@@ -24,7 +24,7 @@ nada, mas vale confirmar antes de usar pra valer.
 
 1. Abra `chrome://extensions` (funciona igual no Edge/Brave: `edge://extensions`, `brave://extensions`).
 2. Ative o **Modo do desenvolvedor** (canto superior direito).
-3. Clique em **Carregar sem compactação** e selecione esta pasta (`extension/`).
+3. Clique em **Carregar sem compactação** e selecione esta pasta (`extensao/`).
 4. Fixe o ícone da extensão na barra do navegador (ícone de peça de quebra-cabeça → pin).
 
 ## Usar

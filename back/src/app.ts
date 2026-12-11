@@ -4,6 +4,7 @@ import { sessionMiddleware } from './auth/session.js';
 import { accessRouter } from './routes/access.js';
 import { authRouter } from './routes/auth.js';
 import { complaintsRouter } from './routes/complaints.js';
+import { configRouter } from './routes/config.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { exportsRouter } from './routes/exports.js';
 import { listsRouter } from './routes/lists.js';
@@ -23,7 +24,7 @@ export function createApp(): express.Express {
 
   // Everything else under /api needs a logged-in user (/api/health and /api/me handled above).
   app.use('/api', requireAuth);
-  app.use(dashboardRouter(), tokenRouter(), complaintsRouter(), listsRouter(), exportsRouter(), accessRouter());
+  app.use(dashboardRouter(), tokenRouter(), complaintsRouter(), listsRouter(), exportsRouter(), accessRouter(), configRouter());
 
   // JSON errors for the API; never leak stack traces.
   app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {

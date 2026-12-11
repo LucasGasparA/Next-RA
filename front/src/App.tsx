@@ -35,7 +35,7 @@ export function App({ client }: { client?: QueryClient }) {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/setup" element={<RequireUser adminOnly><SetupPage /></RequireUser>} />
-          <Route path="/acessos" element={<RequireUser adminOnly><AccessPage /></RequireUser>} />
+          <Route path="/acessos" element={<RequireUser><AccessPage /></RequireUser>} />
           <Route path="/" element={<RequireUser><DashboardPage /></RequireUser>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

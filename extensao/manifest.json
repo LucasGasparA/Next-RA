@@ -1,22 +1,36 @@
 {
   "manifest_version": 3,
   "name": "RA Token Capturer — Next Fit",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Captura o refresh_token (offline_access) do login da empresa no Reclame Aqui, pronto pra colar no radar de reclamações.",
-  "permissions": ["storage", "downloads"],
-  "host_permissions": ["https://*.reclameaqui.com.br/*"],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyeR4+f3a8hfOs77kYJWySpHpkhexs9bby4O8Uyoj5Zeywc0lQKHdVepKpU7E2gHvoU5XB/QIe9r3+PlT/SilQoFBrtn3VTRpkjPXMoQl3WejUQgsDBu2JAQYP3cb/JNGY7Npd4hA1ddKb+WtsbT2W0u2uJrEUAM7EFlM5HC/+tfs8mnPRmKuzctPGUXh2xjBqgEP18g+6nPOiX75ZcDaNyWauwQvyMM5Vu7OSJmzj0VZvV3Y7bWfM+f90xms7mzOT5tEhC1vieZ3JZkvwIqBn9bsUz8TRl+T2WlyVQB8IpFO54aEqZtiZBp7v524syJLRgGkith6mVDEN08QeRVGwQIDAQAB",
+  "permissions": [
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://*.reclameaqui.com.br/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://*.reclameaqui.com.br/*"],
-      "js": ["content-bridge.js"],
+      "matches": [
+        "https://*.reclameaqui.com.br/*"
+      ],
+      "js": [
+        "content-bridge.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://*.reclameaqui.com.br/*"],
-      "js": ["content-main.js"],
+      "matches": [
+        "https://*.reclameaqui.com.br/*"
+      ],
+      "js": [
+        "content-main.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     }
@@ -24,5 +38,11 @@
   "action": {
     "default_popup": "popup.html",
     "default_title": "RA Token Capturer"
+  },
+  "externally_connectable": {
+    "matches": [
+      "https://nextra.up.railway.app/*",
+      "http://localhost/*"
+    ]
   }
 }

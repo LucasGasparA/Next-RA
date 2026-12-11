@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { ConnectRaButton } from '../components/ConnectRaButton';
 import { useToast } from '../components/Toast';
 import { TokenForm } from '../components/TokenForm';
 import { useMe } from '../hooks/useMe';
@@ -32,6 +33,15 @@ export function SetupPage() {
             Cole o <code>refresh_token</code> capturado pela extensão do navegador (ou obtido via Postman/DevTools com{' '}
             <code>scope=openid offline_access</code>). Ele fica salvo cifrado no servidor — não precisa colar de novo a
             cada visita, só se expirar ou for revogado.
+          </p>
+          <ConnectRaButton
+            onConnected={() => {
+              void qc.invalidateQueries({ queryKey: ['dashboard'] });
+              navigate('/');
+            }}
+          />
+          <p className="auth-note" style={{ marginTop: 14 }}>
+            Ou cole o token manualmente:
           </p>
           <TokenForm
             autoFocus
