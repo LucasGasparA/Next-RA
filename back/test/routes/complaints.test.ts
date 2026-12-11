@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { dbMutex } from '../../src/lib/mutex.js';
 import { ADMIN, agentAs, useApiEnv } from '../helpers/api.js';
 
 useApiEnv();
@@ -91,5 +92,26 @@ describe('complaint edits', () => {
     const bad = await a.post('/api/complaints/manual').send({ title: '  ', status: 'ANSWERED', created: '2026-09-03' });
     expect(bad.status).toBe(400);
     expect(bad.body).toEqual({ ok: false, error: 'Título é obrigatório.' });
+  });
+});
+
+describe('edits vs refresh lock', () => {
+  it('edit routes wait for dbMutex (held by a refresh merge+write) before writing', async () => {
+    const { a, id } = await seeded();
+    await a.post('/api/categorias').send({ name: 'Velha' });
+    let release!: () => void;
+    const held = dbMutex.run(() => new Promise<void>((r) => (release = r)));
+    const finished: string[] = [];
+    const tag = a.post('/api/tag').send({ id, tags: ['X'] }).then((r) => (finished.push('tag'), r));
+    const ren = a.post('/api/categorias/rename').send({ old: 'Velha', new: 'Nova' }).then((r) => (finished.push('rename'), r));
+    await new Promise((r) => setTimeout(r, 150));
+    expect(finished).toEqual([]);
+    release();
+    await held;
+    expect((await tag).body).toEqual({ ok: true });
+    expect((await ren).body).toEqual({ ok: true });
+    expect((await a.get('/api/categorias')).body.categorias).toEqual(['Nova']);
+    const d = await a.get('/api/dashboard');
+    expect(d.body.data.recent.find((x: { id: string }) => x.id === id).tag_origem).toEqual(['X']);
   });
 });

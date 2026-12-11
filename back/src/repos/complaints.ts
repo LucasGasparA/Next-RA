@@ -68,7 +68,7 @@ export async function loadDb(): Promise<Db> {
   return db;
 }
 
-/** Idempotent upsert of everything, in one transaction. */
+/** Idempotent upsert of everything, in one transaction (imports/tests; the refresh uses saveRefresh). */
 export async function saveDb(db: Db): Promise<void> {
   await prisma.$transaction(
     async (tx) => {
@@ -93,6 +93,45 @@ export async function saveDb(db: Db): Promise<void> {
       }
       if (db.last_sync) {
         const value = JSON.stringify(db.last_sync);
+        await tx.setting.upsert({ where: { key: 'last_sync' }, create: { key: 'last_sync', value }, update: { value } });
+      }
+    },
+    { timeout: 120_000, maxWait: 10_000 },
+  );
+}
+
+/**
+ * Writes the result of a refresh merge, touching only what the merge owns: the API `data`
+ * and `lastSeen`/`deactivatedAt` of fetched complaints, new rows (created whole), newly
+ * deactivated ones, and `last_sync`. User-owned columns (origins, categoria, responsavel)
+ * and the lists are never written, so edits made while the refresh ran are kept.
+ * `before` is the snapshot the merge started from.
+ */
+export async function saveRefresh(before: Db, merged: Db, fetchedIds: ReadonlySet<string>): Promise<void> {
+  await prisma.$transaction(
+    async (tx) => {
+      for (const id of fetchedIds) {
+        const record = merged.complaints[id];
+        if (!record) continue;
+        const cols = toColumns({ ...record, id });
+        await tx.complaint.upsert({
+          where: { id },
+          create: { id, ...cols },
+          update: { data: cols.data, lastSeen: cols.lastSeen, deactivatedAt: null },
+        });
+      }
+      const newlyDeactivated = new Map<string, string[]>();
+      for (const [id, rec] of Object.entries(merged.complaints)) {
+        if (fetchedIds.has(id) || !rec.deactivated_at || before.complaints[id]?.deactivated_at) continue;
+        const ids = newlyDeactivated.get(rec.deactivated_at) ?? [];
+        ids.push(id);
+        newlyDeactivated.set(rec.deactivated_at, ids);
+      }
+      for (const [at, ids] of newlyDeactivated) {
+        await tx.complaint.updateMany({ where: { id: { in: ids }, deactivatedAt: null }, data: { deactivatedAt: parseNaive(at) } });
+      }
+      if (merged.last_sync) {
+        const value = JSON.stringify(merged.last_sync);
         await tx.setting.upsert({ where: { key: 'last_sync' }, create: { key: 'last_sync', value }, update: { value } });
       }
     },

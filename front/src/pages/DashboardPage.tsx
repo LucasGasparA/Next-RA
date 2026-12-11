@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api';
 import { DashboardFooter, HeroStrip, StatusLine } from '../components/DashboardChrome';
+import { LoadError } from '../components/LoadError';
 import { Dock, loadTab, saveTab, TABS, type TabId } from '../components/Dock';
 import { ReportModal } from '../components/ReportModal';
 import { SettingsModal } from '../components/SettingsModal';
@@ -47,7 +48,7 @@ export function DashboardPage() {
     if (needsSetup && admin) navigate('/setup', { replace: true });
   }, [needsSetup, admin, navigate]);
 
-  if (!d) return null;
+  if (!d) return dash.isError ? <LoadError error={dash.error} onRetry={() => void dash.refetch()} /> : null;
 
   if (needsSetup) {
     if (admin) return null;

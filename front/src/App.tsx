@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router';
 import { setUnauthorizedHandler } from './api';
+import { LoadError } from './components/LoadError';
 import { ToastProvider } from './components/Toast';
 import { AccessPage } from './pages/AccessPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -21,7 +22,7 @@ function UnauthorizedBridge() {
 /** Guarda de rota: chama /api/me; um 401 leva para /login (via api). */
 function RequireUser({ adminOnly, children }: { adminOnly?: boolean; children: ReactNode }) {
   const me = useMe();
-  if (!me.data) return null;
+  if (!me.data) return me.isError ? <LoadError error={me.error} onRetry={() => void me.refetch()} /> : null;
   if (adminOnly && !isAdmin(me.data.role)) return <Navigate to="/" replace />;
   return <>{children}</>;
 }

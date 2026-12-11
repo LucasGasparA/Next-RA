@@ -3,7 +3,7 @@ import { prisma } from '../../src/db.js';
 import { deleteSetting, getSetting, setSetting } from '../../src/repos/settings.js';
 import { appendSnapshot, loadSnapshots } from '../../src/repos/snapshots.js';
 import { addUser, deleteUser, getUser, listUsers, setUserRole, touchLastLogin } from '../../src/repos/users.js';
-import { truncateAll } from './helpers.js';
+import { databaseName, truncateAll } from './helpers.js';
 
 beforeEach(truncateAll);
 
@@ -54,5 +54,19 @@ describe('users', () => {
     expect(await listUsers()).toHaveLength(1);
     await deleteUser('a@x.com');
     expect(await listUsers()).toEqual([]);
+  });
+});
+
+describe('truncateAll guard', () => {
+  it('refuses to run unless the database name ends in _test', async () => {
+    expect(databaseName('postgresql://postgres@127.0.0.1:5433/nextra_test?schema=public')).toBe('nextra_test');
+    expect(databaseName('postgresql://u:p@host:5432/nextra')).toBe('nextra');
+    const saved = process.env.DATABASE_URL;
+    process.env.DATABASE_URL = 'postgresql://postgres@127.0.0.1:5433/nextra';
+    try {
+      await expect(truncateAll()).rejects.toThrow('não termina em _test');
+    } finally {
+      process.env.DATABASE_URL = saved;
+    }
   });
 });

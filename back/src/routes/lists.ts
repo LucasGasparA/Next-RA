@@ -3,7 +3,7 @@ import { STATUS_LABELS } from '../domain/colors.js';
 import { countUsage, propagateRename, type UsageField } from '../repos/complaints.js';
 import { addName, deleteName, listNames, renameName, type ListKind } from '../repos/lists.js';
 import { addStatus, deleteStatus, listStatuses, renameStatus } from '../repos/statuses.js';
-import { bodyOf, cut, strip } from './util.js';
+import { bodyOf, cut, locked, strip } from './util.js';
 
 interface Ops {
   list: () => Promise<unknown[]>;
@@ -30,16 +30,16 @@ function mount(r: express.Router, path: string, key: string, ops: Ops, guardNati
     res.json({ [key]: await ops.list() });
   });
 
-  r.post(`/api/${path}`, async (req, res) => {
+  r.post(`/api/${path}`, locked(async (req, res) => {
     const name = cut(strip(bodyOf(req).name), 60);
     if (guardNative && NATIVE.has(name)) {
       res.status(400).json({ ok: false, error: 'Esse nome já é um status nativo da API.' });
       return;
     }
     res.json({ ok: true, [key]: name ? await ops.add(name) : await ops.list() });
-  });
+  }));
 
-  r.post(`/api/${path}/rename`, async (req, res) => {
+  r.post(`/api/${path}/rename`, locked(async (req, res) => {
     const b = bodyOf(req);
     const oldName = strip(b.old);
     const newName = cut(strip(b.new), 60);
@@ -57,9 +57,9 @@ function mount(r: express.Router, path: string, key: string, ops: Ops, guardNati
     }
     await propagateRename(ops.field, oldName, newName);
     res.json({ ok: true });
-  });
+  }));
 
-  r.post(`/api/${path}/delete`, async (req, res) => {
+  r.post(`/api/${path}/delete`, locked(async (req, res) => {
     const name = strip(bodyOf(req).name);
     if (guardNative && NATIVE.has(name)) {
       res.status(400).json({ ok: false, error: 'Status nativo não pode ser excluído.' });
@@ -72,7 +72,7 @@ function mount(r: express.Router, path: string, key: string, ops: Ops, guardNati
     }
     await ops.remove(name);
     res.json({ ok: true });
-  });
+  }));
 }
 
 export function listsRouter(): express.Router {

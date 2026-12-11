@@ -64,6 +64,34 @@ describe('guarda de rota', () => {
   });
 });
 
+describe('erro de carregamento', () => {
+  it.each(['/api/me', '/api/dashboard'])('500 em %s mostra o erro e "Tentar novamente" recarrega', async (failing) => {
+    const user = { email: 'a@b.com', name: 'A', role: 'usuario' };
+    let fail = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url === failing && fail) return json({ ok: false, error: 'Erro interno.' }, 500);
+        if (url === '/api/me') return json(user);
+        if (url === '/api/dashboard') return json({ data: dashboardSep, snapshots: [], hasToken: true, demo: false, user });
+        return json({ ok: true });
+      }),
+    );
+    renderAt('/');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar os dados.');
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(await screen.findByRole('button', { name: 'Mais opções' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('erro de rede em /api/me também mostra o erro', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+    renderAt('/');
+    expect(await screen.findByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument();
+  });
+});
+
 describe('menu kebab', () => {
   it('usuário comum não vê Acessos e permissões nem Trocar token', async () => {
     mockApi('usuario');

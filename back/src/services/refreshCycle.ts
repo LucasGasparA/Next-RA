@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { buildDashboardData } from '../domain/metrics.js';
-import { mergeComplaints } from '../domain/merge.js';
+import { mergeComplaints, rawComplaintId } from '../domain/merge.js';
 import type { DashboardData, RawComplaint } from '../domain/types.js';
 import { dbMutex } from '../lib/mutex.js';
 import { fetchAllComplaints, RaError, refreshAccessToken } from '../ra/client.js';
 import { decryptToken, encryptToken } from '../ra/tokenCrypto.js';
-import { loadDb, saveDb } from '../repos/complaints.js';
+import { loadDb, saveRefresh } from '../repos/complaints.js';
 import { deleteSetting, getSetting, setSetting } from '../repos/settings.js';
 import { appendSnapshot } from '../repos/snapshots.js';
 
@@ -31,10 +31,14 @@ async function fetchNow(): Promise<{ items: RawComplaint[]; complete: boolean }>
 
 export async function runRefreshCycle(now: Date): Promise<DashboardData> {
   const { items, complete } = await fetchNow(); // slow HTTP stays outside the mutex
+  const fetchedIds = new Set(items.map(rawComplaintId).filter((id): id is string => id !== null));
+  // Under dbMutex (the edit routes take it too): re-read the current DB, merge the API-owned
+  // fields from the fetch over it, write. saveRefresh never writes user-owned fields or lists
+  // either, so an edit can't be undone even by a writer that bypasses the lock.
   const data = await dbMutex.run(async () => {
-    const merged = mergeComplaints(await loadDb(), items, complete, now);
-    await saveDb(merged);
-    return buildDashboardData(merged, now);
+    const before = await loadDb();
+    await saveRefresh(before, mergeComplaints(before, items, complete, now), fetchedIds);
+    return buildDashboardData(await loadDb(), now); // fresh state, edits included
   });
   await appendSnapshot(data.ar, now);
   return data;

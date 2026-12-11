@@ -2,6 +2,12 @@
 import { isoSeconds } from '../lib/pyFormat.js';
 import type { ComplaintRecord, Db, RawComplaint } from './types.js';
 
+/** Python: c.get("id") or c.get("legacyId"); null when the complaint has no usable id. */
+export function rawComplaintId(c: RawComplaint): string | null {
+  const rawId = c.id || c.legacyId;
+  return rawId === null || rawId === undefined ? null : String(rawId);
+}
+
 /**
  * - new complaints enter with tag_origem/categoria/responsavel = null;
  * - existing ones get API fields refreshed, keeping tag_origem/categoria/responsavel/first_seen;
@@ -17,9 +23,8 @@ export function mergeComplaints(db: Db, fetched: RawComplaint[], complete: boole
   const fetchedIds = new Set<string>();
 
   for (const c of fetched) {
-    const rawId = c.id || c.legacyId; // Python: c.get("id") or c.get("legacyId")
-    if (rawId === null || rawId === undefined) continue;
-    const cid = String(rawId);
+    const cid = rawComplaintId(c);
+    if (cid === null) continue;
     fetchedIds.add(cid);
 
     const existing: Partial<ComplaintRecord> = out.complaints[cid] ?? {};
