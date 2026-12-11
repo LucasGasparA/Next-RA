@@ -19,8 +19,8 @@ _(preencher)_
 - Aluno: 1 → 2
 - Produto: 2 → 0
 - CSM: 1 → 1
-- Suporte Técnico: 0 → 1
 - Comercial: 1 → 0
+- Suporte Técnico: 0 → 1
 
 ### Evolução mensal
 

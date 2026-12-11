@@ -4,9 +4,17 @@ Uso: python scripts/golden/make_golden.py   (saída em back/test/golden/)
 """
 import copy
 import json
+import os
 import sys
 from datetime import datetime as _real_datetime
 from pathlib import Path
+
+# main.py ordena origens empatadas iterando um set de str (ordem depende do hash
+# randomizado). Fixa a seed re-executando o processo para a saída ser estável.
+if os.environ.get("PYTHONHASHSEED") != "0":
+    import subprocess
+
+    sys.exit(subprocess.call([sys.executable, *sys.argv], env={**os.environ, "PYTHONHASHSEED": "0"}))
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
