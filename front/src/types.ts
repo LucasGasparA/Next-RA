@@ -9,7 +9,8 @@ export interface Me {
 export interface DashboardResponse {
   data: DashboardData;
   snapshots: Snapshot[];
-  hasToken: boolean;
+  /** false até a primeira atualização (nenhuma reclamação nem last_sync). */
+  hasData: boolean;
   demo: boolean;
   user: Me;
 }

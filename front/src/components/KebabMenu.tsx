@@ -5,24 +5,22 @@ import { Link, useNavigate } from 'react-router';
 import { api } from '../api';
 import { useTheme } from '../hooks/useTheme';
 import { isAdmin, ROLE_LABELS, type Me } from '../types';
-import { useToast } from './Toast';
 
 interface Props {
   user: Me;
+  /** Faz a atualização e mostra o resultado (toast/modal); não lança. */
   onRefresh: () => Promise<void>;
-  onOpenToken: () => void;
   onOpenReport: () => void;
   onOpenSettings: () => void;
 }
 
-export function KebabMenu({ user, onRefresh, onOpenToken, onOpenReport, onOpenSettings }: Props) {
+export function KebabMenu({ user, onRefresh, onOpenReport, onOpenSettings }: Props) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, right: 8 });
   const [refreshing, setRefreshing] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const { theme, toggle } = useTheme();
-  const toast = useToast();
   const qc = useQueryClient();
   const navigate = useNavigate();
 
@@ -60,12 +58,10 @@ export function KebabMenu({ user, onRefresh, onOpenToken, onOpenReport, onOpenSe
   }, [open, close]);
 
   async function refresh() {
+    if (refreshing) return;
     setRefreshing(true);
     try {
       await onRefresh();
-      toast.show('Dados atualizados com sucesso.', 'ok');
-    } catch (err) {
-      toast.show('Erro ao atualizar: ' + (err instanceof Error ? err.message : 'desconhecido'), 'error');
     } finally {
       setRefreshing(false);
     }
@@ -110,7 +106,7 @@ export function KebabMenu({ user, onRefresh, onOpenToken, onOpenReport, onOpenSe
               {theme === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro'}
             </button>
             <button type="button" className="btn btn-refresh" disabled={refreshing} onClick={() => void refresh()}>
-              {refreshing ? 'Atualizando...' : 'Atualizar agora'}
+              {refreshing ? 'Atualizando a partir do Reclame Aqui…' : 'Atualizar agora'}
             </button>
             <button
               type="button"
@@ -140,18 +136,6 @@ export function KebabMenu({ user, onRefresh, onOpenToken, onOpenReport, onOpenSe
                 <Link to="/acessos" onClick={close}>
                   Acessos e permissões
                 </Link>
-              )}
-              {admin && (
-                <button
-                  type="button"
-                  className="link-btn"
-                  onClick={() => {
-                    close();
-                    onOpenToken();
-                  }}
-                >
-                  Trocar token
-                </button>
               )}
               <button type="button" className="link-btn" onClick={() => void logout()}>
                 Sair

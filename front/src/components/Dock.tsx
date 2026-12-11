@@ -34,12 +34,11 @@ interface Props {
   onTab: (id: TabId) => void;
   user: Me;
   onRefresh: () => Promise<void>;
-  onOpenToken: () => void;
   onOpenReport: () => void;
   onOpenSettings: () => void;
 }
 
-export function Dock({ tab, onTab, user, onRefresh, onOpenToken, onOpenReport, onOpenSettings }: Props) {
+export function Dock({ tab, onTab, user, onRefresh, onOpenReport, onOpenSettings }: Props) {
   return (
     <div className="dock-wrap">
       <nav className="dock">
@@ -59,7 +58,6 @@ export function Dock({ tab, onTab, user, onRefresh, onOpenToken, onOpenReport, o
           <KebabMenu
             user={user}
             onRefresh={onRefresh}
-            onOpenToken={onOpenToken}
             onOpenReport={onOpenReport}
             onOpenSettings={onOpenSettings}
           />

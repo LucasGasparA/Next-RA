@@ -1,20 +1,23 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { api } from '../api';
+import { useState } from 'react';
 import { DashboardFooter, HeroStrip, StatusLine } from '../components/DashboardChrome';
 import { LoadError } from '../components/LoadError';
 import { Dock, loadTab, saveTab, TABS, type TabId } from '../components/Dock';
+import { ExtensionInstallModal } from '../components/ExtensionInstallModal';
 import { ReportModal } from '../components/ReportModal';
 import { SettingsModal } from '../components/SettingsModal';
-import { TokenModal } from '../components/TokenModal';
+import { useToast } from '../components/Toast';
 import { ComplaintsTab } from '../tabs/ComplaintsTab';
 import { useDashboard } from '../hooks/useMe';
 import { GeneralTab } from '../tabs/GeneralTab';
 import { MonthlyTab } from '../tabs/MonthlyTab';
 import { Ra1000Tab } from '../tabs/Ra1000Tab';
 import { VolumeTab } from '../tabs/VolumeTab';
-import { isAdmin, type DashboardData, type Snapshot } from '../types';
+import { ExtensionMissingError, updateNow } from '../lib/updateNow';
+import type { DashboardData, Snapshot } from '../types';
+
+export const EMPTY_STATE_TEXT =
+  'Ainda não há dados. Clique em ⋮ → Atualizar agora (precisa da extensão do Next RA e do Reclame Aqui logado neste navegador).';
 
 function TabContent({ id, data, snapshots }: { id: TabId; data: DashboardData; snapshots: Snapshot[] }) {
   switch (id) {
@@ -34,35 +37,29 @@ function TabContent({ id, data, snapshots }: { id: TabId; data: DashboardData; s
 export function DashboardPage() {
   const dash = useDashboard();
   const qc = useQueryClient();
-  const navigate = useNavigate();
+  const toast = useToast();
   const [tab, setTab] = useState<TabId>(loadTab);
-  const [tokenOpen, setTokenOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const d = dash.data;
-  const needsSetup = d !== undefined && !d.hasToken && !d.demo;
-  const admin = d !== undefined && isAdmin(d.user.role);
-
-  useEffect(() => {
-    if (needsSetup && admin) navigate('/setup', { replace: true });
-  }, [needsSetup, admin, navigate]);
-
   if (!d) return dash.isError ? <LoadError error={dash.error} onRetry={() => void dash.refetch()} /> : null;
 
-  if (needsSetup) {
-    if (admin) return null;
-    return (
-      <>
-        <div className="bg-glow"></div>
-        <p className="empty-state">O Next RA ainda não foi conectado ao Reclame Aqui. Peça para um admin conectar.</p>
-      </>
-    );
-  }
-
   async function refresh() {
-    await api.post('/api/refresh');
-    await qc.invalidateQueries({ queryKey: ['dashboard'] });
+    if (syncing || !d) return;
+    setSyncing(true);
+    try {
+      const total = await updateNow(d.demo);
+      await qc.invalidateQueries({ queryKey: ['dashboard'] });
+      toast.show(`Atualizado: ${total} ${total === 1 ? 'reclamação' : 'reclamações'}`, 'ok');
+    } catch (err) {
+      if (err instanceof ExtensionMissingError) setInstallOpen(true);
+      else toast.show(err instanceof Error ? err.message : String(err), 'error');
+    } finally {
+      setSyncing(false);
+    }
   }
 
   function selectTab(id: TabId) {
@@ -78,21 +75,29 @@ export function DashboardPage() {
         onTab={selectTab}
         user={d.user}
         onRefresh={refresh}
-        onOpenToken={() => setTokenOpen(true)}
         onOpenReport={() => setReportOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
       />
-      <div className="wrap">
-        <StatusLine data={d.data} />
-        <HeroStrip data={d.data} />
-        {TABS.map((t) => (
-          <div key={t.id} className="tab-panel" data-tab={t.id} hidden={t.id !== tab}>
-            <TabContent id={t.id} data={d.data} snapshots={d.snapshots} />
-          </div>
-        ))}
-        <DashboardFooter />
-      </div>
-      <TokenModal open={tokenOpen} onClose={() => setTokenOpen(false)} />
+      {syncing && (
+        <p className="panel-note sync-note" role="status">
+          Atualizando a partir do Reclame Aqui…
+        </p>
+      )}
+      {d.hasData ? (
+        <div className="wrap">
+          <StatusLine data={d.data} />
+          <HeroStrip data={d.data} />
+          {TABS.map((t) => (
+            <div key={t.id} className="tab-panel" data-tab={t.id} hidden={t.id !== tab}>
+              <TabContent id={t.id} data={d.data} snapshots={d.snapshots} />
+            </div>
+          ))}
+          <DashboardFooter />
+        </div>
+      ) : (
+        <p className="empty-state">{EMPTY_STATE_TEXT}</p>
+      )}
+      <ExtensionInstallModal open={installOpen} onClose={() => setInstallOpen(false)} />
       <ReportModal open={reportOpen} onClose={() => setReportOpen(false)} />
       <SettingsModal data={d.data} open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>

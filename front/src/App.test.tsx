@@ -16,7 +16,7 @@ function mockApi(role: 'super' | 'admin' | 'usuario', extra: Record<string, unkn
     'fetch',
     vi.fn(async (url: string) => {
       if (url === '/api/me') return json(user);
-      if (url === '/api/dashboard') return json({ data: dashboardSep, snapshots: [], hasToken: true, demo: false, user, ...extra });
+      if (url === '/api/dashboard') return json({ data: dashboardSep, snapshots: [], hasData: true, demo: false, user, ...extra });
       return json({ ok: true });
     }),
   );
@@ -73,7 +73,7 @@ describe('erro de carregamento', () => {
       vi.fn(async (url: string) => {
         if (url === failing && fail) return json({ ok: false, error: 'Erro interno.' }, 500);
         if (url === '/api/me') return json(user);
-        if (url === '/api/dashboard') return json({ data: dashboardSep, snapshots: [], hasToken: true, demo: false, user });
+        if (url === '/api/dashboard') return json({ data: dashboardSep, snapshots: [], hasData: true, demo: false, user });
         return json({ ok: true });
       }),
     );
@@ -104,13 +104,14 @@ describe('menu kebab', () => {
     expect(screen.getByText('Atualizar agora')).toBeInTheDocument();
   });
 
-  it('admin vê os dois itens', async () => {
+  it('admin vê Acessos e permissões; ninguém vê Trocar token', async () => {
     mockApi('admin');
     renderAt('/');
     await userEvent.click(await screen.findByRole('button', { name: 'Mais opções' }));
     expect(await screen.findByText('a@b.com · Admin')).toBeInTheDocument();
     expect(screen.getByText('Acessos e permissões')).toBeInTheDocument();
-    expect(screen.getByText('Trocar token')).toBeInTheDocument();
+    expect(screen.queryByText('Trocar token')).toBeNull();
+    expect(screen.getByText('Atualizar agora')).toBeInTheDocument();
   });
 
   it('ordem do Python e Configurações abre o modal', async () => {
@@ -134,9 +135,21 @@ describe('dock', () => {
     expect(localStorage.getItem('nextRaTab')).toBe('ra1000');
   });
 
-  it('sem token e não admin mostra o estado vazio', async () => {
-    mockApi('usuario', { hasToken: false });
+  it.each(['usuario', 'admin'] as const)('sem dados (%s) mostra o estado vazio com o menu disponível', async (role) => {
+    mockApi(role, { hasData: false });
     renderAt('/');
-    expect(await screen.findByText(/ainda não foi conectado ao Reclame Aqui/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'Ainda não há dados. Clique em ⋮ → Atualizar agora (precisa da extensão do Next RA e do Reclame Aqui logado neste navegador).',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mais opções' })).toBeInTheDocument();
+    expect(document.querySelector('.tab-panel')).toBeNull();
+  });
+
+  it('/setup não existe mais: volta para o painel', async () => {
+    mockApi('admin');
+    renderAt('/setup');
+    expect(await screen.findByRole('button', { name: 'Mais opções' })).toBeInTheDocument();
   });
 });

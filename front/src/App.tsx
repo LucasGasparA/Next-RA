@@ -7,7 +7,6 @@ import { ToastProvider } from './components/Toast';
 import { AccessPage } from './pages/AccessPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
-import { SetupPage } from './pages/SetupPage';
 import { useMe } from './hooks/useMe';
 import { isAdmin } from './types';
 
@@ -35,7 +34,6 @@ export function App({ client }: { client?: QueryClient }) {
         <UnauthorizedBridge />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/setup" element={<RequireUser adminOnly><SetupPage /></RequireUser>} />
           <Route path="/acessos" element={<RequireUser><AccessPage /></RequireUser>} />
           <Route path="/" element={<RequireUser><DashboardPage /></RequireUser>} />
           <Route path="*" element={<Navigate to="/" replace />} />

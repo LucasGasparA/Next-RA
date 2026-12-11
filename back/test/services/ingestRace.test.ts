@@ -1,13 +1,10 @@
-import { randomBytes } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { encryptToken } from '../../src/ra/tokenCrypto.js';
 import { insertManualComplaint, loadDb, propagateRename, setCategoria, setOrigins, setResponsavel } from '../../src/repos/complaints.js';
 import { addName, deleteName, listNames, renameName } from '../../src/repos/lists.js';
-import { setSetting } from '../../src/repos/settings.js';
-import { runRefreshCycle } from '../../src/services/refreshCycle.js';
+import { ingestComplaints } from '../../src/services/ingest.js';
 import { truncateAll } from '../repos/helpers.js';
 
-/** Runs right after the refresh's loadDb(), before its write: simulates a user editing meanwhile. */
+/** Runs right after the ingest's loadDb(), before its write: simulates a user editing meanwhile. */
 const hook = vi.hoisted(() => ({ afterLoad: null as null | (() => Promise<void>) }));
 
 vi.mock('../../src/repos/complaints.js', async (importOriginal) => {
@@ -24,12 +21,10 @@ vi.mock('../../src/repos/complaints.js', async (importOriginal) => {
   };
 });
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const now = new Date(2026, 8, 20, 10, 0, 0);
 
 beforeEach(async () => {
   await truncateAll();
-  process.env.ENCRYPTION_KEY = randomBytes(32).toString('base64');
   delete process.env.RADAR_DEMO;
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
@@ -40,17 +35,12 @@ afterEach(() => {
   hook.afterLoad = null;
 });
 
-describe('refresh vs concurrent edits', () => {
+describe('ingest vs concurrent edits', () => {
   it('edits made between the refresh read and write are not lost', async () => {
-    await setSetting('refresh_token_enc', encryptToken('tok'));
     const api = [
       { id: '1', title: 'novo título', created: '2026-09-01T10:00:00', status: 'ANSWERED' },
       { id: '2', title: 'outro', created: '2026-09-02T10:00:00', status: 'PENDING' },
     ];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string) => (url.includes('/auth/token') ? json({ access_token: 'a', refresh_token: 'tok' }) : json({ count: 2, data: api }))),
-    );
     for (const id of ['1', '2', '3']) {
       await insertManualComplaint({
         id,
@@ -78,7 +68,7 @@ describe('refresh vs concurrent edits', () => {
       await setResponsavel('3', 'Bia');
     };
 
-    await runRefreshCycle(now);
+    await ingestComplaints(api, true, now);
 
     const db = await loadDb();
     expect(db.complaints['1']!.tag_origem).toEqual(['Z']);

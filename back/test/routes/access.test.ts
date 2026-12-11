@@ -7,11 +7,10 @@ import { ADMIN, SUPER, USER, agentAs, useApiEnv } from '../helpers/api.js';
 useApiEnv();
 
 describe('access management', () => {
-  it('usuario gets 403 on access and token', async () => {
+  it('usuario gets 403 on access', async () => {
     const a = await agentAs(USER);
     expect((await a.get('/api/access')).status).toBe(403);
     expect((await a.post('/api/access').send({ email: 'x@y.com', role: 'usuario' })).status).toBe(403);
-    expect((await a.post('/api/token').send({ refresh_token: 'x' })).status).toBe(403);
     expect((await a.get('/api/dashboard')).status).toBe(200);
   });
 

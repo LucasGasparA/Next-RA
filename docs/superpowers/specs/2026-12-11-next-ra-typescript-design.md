@@ -45,25 +45,28 @@ O código Python atual **é a especificação** das regras. Cada função portad
 - Ninguém remove ou rebaixa a si mesmo. Super admins não são alteráveis pela tela.
 - A permissão é **conferida no banco a cada request**: remover alguém derruba a sessão na hora.
 - Só entra quem tem o e-mail verificado (`email_verified`).
-- Trocar o token do Reclame Aqui (`/setup` e "Trocar token") fica restrito a **admin e super**.
+- "Atualizar agora" fica disponível para **todos os papéis** (não há mais token para trocar; ver abaixo).
 
 ## Fora de escopo
 
 - Migrar dados: o banco de produção está vazio (o token nunca foi configurado).
-- A extensão do navegador (`extensao/`), que já é JavaScript e não fala com o app, fica como está.
+- A extensão do navegador (`extensao/`) continua em JavaScript puro (sem build). Ela muda de papel: ver a seção abaixo.
 - O CLI local do `main.py` (`--serve`, `--demo`, modo legado) deixa de existir.
 
-## Conectar ao Reclame Aqui pelo próprio sistema (novo)
+## Conectar ao Reclame Aqui pelo próprio sistema (revisado em 2026-12-11)
 
-**Limite técnico.** O token de longa duração (`refresh_token` com `scope=openid offline_access`) só é emitido quando a **requisição de login** do RA pede esse escopo. A extensão atual (`extensao/content-main.js`) faz isso: ela intercepta o `/auth/token` na página do RA e injeta o `scope`. Uma página em outro domínio, como o Next RA no Railway, não consegue ler cookies, storage nem respostas do `reclameaqui.com.br`, nem alterar o login de lá: o navegador bloqueia. Por isso a extensão continua necessária, instalada **uma única vez**.
+**Por que mudou.** O Reclame Aqui põe todas as chamadas feitas por servidor atrás de um desafio gerenciado do Cloudflare (HTTP 403 "Just a moment…"): tanto a renovação do token (`www.reclameaqui.com.br/auth/token` e `auth.reclameaqui.com.br/.../openid-connect/token`) quanto a busca de reclamações. O servidor do Next RA, portanto, **nunca** consegue renovar o token nem buscar dados. Não tentamos contornar o Cloudflare (nada de imitar TLS, navegador headless ou repassar cookies ao servidor). O fluxo antigo (`refresh_token` capturado pela extensão, guardado cifrado no banco, `/api/token`, `/setup`, "Trocar token", `ENCRYPTION_KEY`) foi removido.
 
-**Fluxo novo** (sem copiar e colar token):
-1. Em `/setup` e em "Trocar token", o botão **"Conectar ao Reclame Aqui"** (só para admin e super):
-   - pergunta à extensão se ela está instalada, via `chrome.runtime.sendMessage(EXTENSION_ID, {type: "ping"})`;
-   - se não estiver, mostra as instruções de instalação;
-   - se estiver, abre `https://www.reclameaqui.com.br/` (login da empresa) numa aba nova e fica esperando.
-2. O usuário faz login no RA. A extensão captura o `refresh_token` como hoje.
-3. A página do Next RA consulta a extensão (`{type: "getToken"}`, a cada 2 s por até 5 min). A extensão só responde a mensagens do domínio do Next RA (`externally_connectable`) e só entrega um token capturado **depois** do clique em "Conectar" (o `requestedAt` vem na mensagem). Ao receber, a página faz `POST /api/token`, o fluxo atual, que valida o token renovando-o com o RA, e mostra "Conectado".
-4. Depois de entregue, a extensão apaga o token do `chrome.storage`.
+**O que funciona.** Dentro de uma aba logada do RA (`https://www.reclameaqui.com.br/area-da-empresa/…`), no contexto da página, `localStorage.getItem('tk')` tem o access token do próprio site (JWT do realm `reclameaqui-company`, ~1 h, renovado pelo site). Com ele, a mesma chamada que o site faz a `iosearch.reclameaqui.com.br/raichu-io-site-search-v1/complains/company` responde normalmente.
 
-A extensão ganha um `key` fixo no manifest (ID estável), `externally_connectable.matches` com o domínio do Next RA (mais `http://localhost:*/*` para desenvolvimento) e o handler `onMessageExternal`. O popup continua funcionando como alternativa manual, e o campo de colar o token também continua.
+**Decisão do usuário.** A atualização acontece **só quando alguém clica em "Atualizar agora"**. Não há atualização periódica nem automática, e o servidor não faz nenhuma chamada ao Reclame Aqui.
+
+**Fluxo:**
+1. No menu ⋮ (todos os papéis), "Atualizar agora": a página lê `GET /api/config` (`raExtensionId`) e faz `ping` na extensão. Sem extensão: modal com os passos de instalação. Com extensão: manda `{type: "sync"}` (espera até 3 min) e mostra "Atualizando a partir do Reclame Aqui…".
+2. A extensão (1.2, mesmo ID `cfbknkjpoemgbcibhadpolekmhidnnin` pelo `key` do manifest; só aceita mensagens das origens do Next RA) procura uma aba `https://www.reclameaqui.com.br/*`. Se não houver (ou se o token dela estiver vencido), abre `https://www.reclameaqui.com.br/area-da-empresa/` em segundo plano e espera carregar. Roda `fetchAllInPage` (`extensao/sync-logic.js`) com `chrome.scripting.executeScript` no world `MAIN`: lê `tk`, devolve `{error: "not_logged_in"}` se faltar ou estiver vencido, senão pagina como o antigo `fetchAllComplaints` (index de 10 em 10, sem duplicadas por `id || legacyId`, para em página vazia ou sem nada novo, `complete` quando atinge `count`). Fecha a aba só se foi ela que abriu.
+3. A página manda `POST /api/ingest {items, complete}` (qualquer papel logado; até 20 000 itens, corpo até 10 MB). O servidor faz o mesmo merge de antes, sob o `dbMutex`, sem tocar nos campos do usuário (origens, categoria, responsável), grava `last_sync` e o snapshot do AR, e responde `{ok: true, total_ativas}`. A página recarrega o painel e mostra "Atualizado: N reclamações".
+4. Erros: `not_logged_in` → "Faça login no Reclame Aqui (área da empresa) neste navegador e tente de novo."; `http` → "O Reclame Aqui recusou a busca (status X). Tente de novo em instantes."; sem resposta em 3 min → "O Reclame Aqui demorou para responder. Tente de novo."
+
+**Requisito de uso:** Chrome (ou Edge/Brave) com a extensão instalada e o Reclame Aqui (área da empresa) logado nesse navegador. Sem dados ainda, o painel mostra: "Ainda não há dados. Clique em ⋮ → Atualizar agora (precisa da extensão do Next RA e do Reclame Aqui logado neste navegador)."
+
+**Modo demo** (`RADAR_DEMO=1`): "Atualizar agora" chama `POST /api/refresh`, que carrega `back/fixtures/sample_response.json` pelo mesmo caminho do ingest, sem extensão. Fora do demo, `/api/refresh` responde `410 {ok: false, error: "Use Atualizar agora com a extensão."}`.

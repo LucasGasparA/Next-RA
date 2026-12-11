@@ -8,12 +8,15 @@ import { configRouter } from './routes/config.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { exportsRouter } from './routes/exports.js';
 import { listsRouter } from './routes/lists.js';
-import { tokenRouter } from './routes/token.js';
+
+const INGEST_PATH = '/api/ingest';
 
 export function createApp(): express.Express {
   const app = express();
   if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
-  app.use(express.json());
+  const smallJson = express.json();
+  // /api/ingest gets its own, bigger parser below, only after the auth check.
+  app.use((req, res, next) => (req.path === INGEST_PATH ? next() : smallJson(req, res, next)));
   app.use(sessionMiddleware());
 
   app.get('/api/health', (_req, res) => {
@@ -24,7 +27,9 @@ export function createApp(): express.Express {
 
   // Everything else under /api needs a logged-in user (/api/health and /api/me handled above).
   app.use('/api', requireAuth);
-  app.use(dashboardRouter(), tokenRouter(), complaintsRouter(), listsRouter(), exportsRouter(), accessRouter(), configRouter());
+  // The extension's full listing can be large (thousands of complaints).
+  app.use(INGEST_PATH, express.json({ limit: '10mb' }));
+  app.use(dashboardRouter(), complaintsRouter(), listsRouter(), exportsRouter(), accessRouter(), configRouter());
 
   // JSON errors for the API; never leak stack traces.
   app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {

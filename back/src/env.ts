@@ -5,7 +5,6 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().optional(),
   NODE_ENV: z.string().optional(),
   SESSION_SECRET: z.string().optional(),
-  ENCRYPTION_KEY: z.string().optional(),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   SUPER_ADMINS: z.string().optional(),

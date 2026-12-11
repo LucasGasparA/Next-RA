@@ -1,23 +1,72 @@
-importScripts("token-logic.js");
+importScripts("token-logic.js", "sync-logic.js");
 
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg && msg.type === "ra-tokens-captured") {
-    const payload = msg.payload || {};
-    const record = {
-      access_token: payload.access_token || null,
-      refresh_token: payload.refresh_token || null,
-      expires_in: payload.expires_in || null,
-      captured_at: new Date().toISOString(),
+// O servidor do Next RA não consegue falar com o Reclame Aqui (Cloudflare bloqueia).
+// Quem busca as reclamações é esta extensão, de dentro de uma aba do RA já logada,
+// usando o token do próprio site. Só quando alguém clica em "Atualizar agora".
+
+const RA_TAB_PATTERN = "https://www.reclameaqui.com.br/*";
+const RA_START_URL = "https://www.reclameaqui.com.br/area-da-empresa/";
+const LOAD_TIMEOUT_MS = 60000;
+const AFTER_LOAD_DELAY_MS = 2000;
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+function waitTabComplete(tabId) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      resolve();
     };
-
-    chrome.storage.local.set({ ra_last_tokens: record }, () => {
-      chrome.action.setBadgeText({ text: record.refresh_token ? "OK" : "" });
-      chrome.action.setBadgeBackgroundColor({ color: "#45B8A6" });
+    const onUpdated = (id, info) => {
+      if (id === tabId && info.status === "complete") finish();
+    };
+    const timer = setTimeout(finish, LOAD_TIMEOUT_MS);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+    chrome.tabs.get(tabId, (tab) => {
+      if (chrome.runtime.lastError) return finish();
+      if (tab && tab.status === "complete") finish();
     });
+  });
+}
+
+async function runInTab(tabId) {
+  const results = await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: fetchAllInPage });
+  const res = results && results[0] && results[0].result;
+  return res || { error: "script" };
+}
+
+async function syncWithNewTab() {
+  const tab = await chrome.tabs.create({ url: RA_START_URL, active: false });
+  try {
+    await waitTabComplete(tab.id);
+    await sleep(AFTER_LOAD_DELAY_MS); // tempo para o site gravar o token (tk)
+    return await runInTab(tab.id);
+  } finally {
+    chrome.tabs.remove(tab.id, () => void chrome.runtime.lastError);
   }
-});
+}
 
-
+async function runSync() {
+  const tabs = await chrome.tabs.query({ url: RA_TAB_PATTERN });
+  const existing =
+    tabs.find((t) => !t.discarded && t.url && t.url.includes("/area-da-empresa")) || tabs.find((t) => !t.discarded);
+  if (existing) {
+    try {
+      const res = await runInTab(existing.id);
+      // Aba aberta mas com token vencido (ou numa página pública): tenta numa aba nova da área da empresa.
+      if (res.error !== "not_logged_in") return res;
+    } catch (e) {
+      /* aba inacessível: cai para uma aba nova */
+    }
+  }
+  return syncWithNewTab();
+}
 
 // Conversa com a página do Next RA (externally_connectable).
 chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
@@ -30,20 +79,9 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
     sendResponse({ ok: true, version: chrome.runtime.getManifest().version });
     return false;
   }
-  if (msg.type === "getToken") {
-    chrome.storage.local.get("ra_last_tokens", (data) => {
-      const record = data && data.ra_last_tokens;
-      const token = pickToken(record, msg.requestedAt);
-      if (token) {
-        chrome.storage.local.remove("ra_last_tokens", () => {
-          chrome.action.setBadgeText({ text: "" });
-          sendResponse({ refresh_token: token });
-        });
-      } else {
-        sendResponse({ refresh_token: null });
-      }
-    });
-    return true;
+  if (msg.type === "sync") {
+    runSync().then(sendResponse, (e) => sendResponse({ error: "script", message: String((e && e.message) || e) }));
+    return true; // resposta assíncrona
   }
   return false;
 });

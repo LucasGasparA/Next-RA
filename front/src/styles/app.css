@@ -394,3 +394,4 @@
   .acc-empty { color: var(--ink-dim); font-size: 13px; padding: 12px 0; }
 
   .empty-state { max-width: 460px; margin: 80px auto; text-align: center; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+  .sync-note { max-width: 460px; margin: 12px auto 0; text-align: center; }

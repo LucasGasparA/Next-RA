@@ -1,4 +1,4 @@
-/** Conversa com a extensão "RA Token Capturer" via chrome.runtime.sendMessage (externally_connectable). */
+/** Conversa com a extensão do Next RA via chrome.runtime.sendMessage (externally_connectable). */
 
 interface ChromeRuntime {
   sendMessage: (id: string, msg: unknown, cb: (res: unknown) => void) => void;
@@ -10,7 +10,9 @@ function runtime(): ChromeRuntime | null {
   return c?.runtime && typeof c.runtime.sendMessage === 'function' ? c.runtime : null;
 }
 
-/** Envia uma mensagem; resolve null se a extensão não existe/não responde. */
+const TIMEOUT = Symbol('timeout');
+
+/** Envia uma mensagem; resolve null se a extensão não existe/não responde, TIMEOUT se demorou. */
 function send(id: string, msg: unknown, timeoutMs: number): Promise<unknown> {
   return new Promise((resolve) => {
     const rt = runtime();
@@ -18,7 +20,7 @@ function send(id: string, msg: unknown, timeoutMs: number): Promise<unknown> {
       resolve(null);
       return;
     }
-    const timer = setTimeout(() => resolve(null), timeoutMs);
+    const timer = setTimeout(() => resolve(TIMEOUT), timeoutMs);
     try {
       rt.sendMessage(id, msg, (res) => {
         clearTimeout(timer);
@@ -37,29 +39,35 @@ export async function pingExtension(id: string): Promise<boolean> {
   return typeof res === 'object' && res !== null && (res as { ok?: unknown }).ok === true;
 }
 
-const POLL_EVERY_MS = 2000;
-const POLL_MAX_MS = 5 * 60 * 1000;
+export type SyncResult =
+  | { ok: true; items: Array<Record<string, unknown>>; complete: boolean }
+  | { ok: false; error: 'not_logged_in' | 'http' | 'network' | 'timeout' | 'unknown'; status?: number };
 
-function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve) => {
-    const t = setTimeout(done, ms);
-    function done() {
-      clearTimeout(t);
-      signal.removeEventListener('abort', done);
-      resolve();
-    }
-    signal.addEventListener('abort', done);
-  });
+export const SYNC_TIMEOUT_MS = 3 * 60 * 1000;
+
+/** Pede à extensão para buscar todas as reclamações numa aba logada do Reclame Aqui. */
+export async function syncViaExtension(id: string, timeoutMs = SYNC_TIMEOUT_MS): Promise<SyncResult> {
+  const res = await send(id, { type: 'sync' }, timeoutMs);
+  if (res === TIMEOUT) return { ok: false, error: 'timeout' };
+  if (typeof res !== 'object' || res === null) return { ok: false, error: 'unknown' };
+  const r = res as { ok?: unknown; items?: unknown; complete?: unknown; error?: unknown; status?: unknown };
+  if (r.ok === true && Array.isArray(r.items)) return { ok: true, items: r.items as Array<Record<string, unknown>>, complete: r.complete === true };
+  if (r.error === 'not_logged_in' || r.error === 'network') return { ok: false, error: r.error };
+  if (r.error === 'http') return { ok: false, error: 'http', status: typeof r.status === 'number' ? r.status : undefined };
+  return { ok: false, error: 'unknown' };
 }
 
-/** Pergunta à extensão a cada 2 s (até 5 min) pelo refresh_token capturado depois de requestedAt. */
-export async function pollToken(id: string, requestedAt: number, signal: AbortSignal): Promise<string> {
-  const deadline = Date.now() + POLL_MAX_MS;
-  while (!signal.aborted && Date.now() < deadline) {
-    const res = await send(id, { type: 'getToken', requestedAt }, 5000);
-    const token = typeof res === 'object' && res !== null ? (res as { refresh_token?: unknown }).refresh_token : null;
-    if (typeof token === 'string' && token) return token;
-    await sleep(POLL_EVERY_MS, signal);
+export function syncErrorMessage(r: Extract<SyncResult, { ok: false }>): string {
+  switch (r.error) {
+    case 'not_logged_in':
+      return 'Faça login no Reclame Aqui (área da empresa) neste navegador e tente de novo.';
+    case 'http':
+      return `O Reclame Aqui recusou a busca (status ${r.status ?? '?'}). Tente de novo em instantes.`;
+    case 'timeout':
+      return 'O Reclame Aqui demorou para responder. Tente de novo.';
+    case 'network':
+      return 'Não consegui falar com o Reclame Aqui. Confira a internet e tente de novo.';
+    default:
+      return 'A extensão não conseguiu buscar as reclamações. Tente de novo.';
   }
-  throw new Error(signal.aborted ? 'Cancelado.' : 'Tempo esgotado.');
 }
