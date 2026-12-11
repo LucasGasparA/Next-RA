@@ -137,7 +137,8 @@ export function statsForGroup(complaints: ComplaintRecord[]): GroupStats {
   if (nEval) {
     const mean = pyMean(evaluated.map((c) => c.score as number));
     ma = mean.isInt ? mean.value : pyRound(mean.value, 2);
-    maIsInt = mean.isInt;
+    // build_manual_complaint stores float(score): any manual score makes Python's mean a float
+    maIsInt = mean.isInt && !evaluated.some((c) => c.source === 'manual');
   }
   const isPct = nEval ? pyRound((100 * solved) / nEval, 2) : null;
   const inPct = nEval ? pyRound((100 * dealYes) / nEval, 2) : null;
