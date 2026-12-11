@@ -1,0 +1,1169 @@
+{
+  "updated_at": "2026-09-20T12:00:00",
+  "total_active": 21,
+  "total_deactivated": 1,
+  "ar": {
+    "total": 18,
+    "answered": 14,
+    "ir": 77.78,
+    "n_evaluated": 13,
+    "ma": 6.88,
+    "solved": 11,
+    "is_pct": 84.62,
+    "deal_yes": 6,
+    "in_pct": 46.15,
+    "ar": 7.08,
+    "label": "Boa",
+    "label_color": "#B345F7",
+    "ra1000": {
+      "criteria": [
+        {
+          "label": "Avaliações ≥ 50",
+          "ok": false,
+          "value": "13"
+        },
+        {
+          "label": "Índice de Resposta ≥ 90%",
+          "ok": false,
+          "value": "77.78%"
+        },
+        {
+          "label": "Índice de Solução ≥ 90%",
+          "ok": false,
+          "value": "84.62%"
+        },
+        {
+          "label": "Nota do Consumidor ≥ 7",
+          "ok": false,
+          "value": "6.88"
+        },
+        {
+          "label": "Voltaria a Negócio ≥ 70%",
+          "ok": false,
+          "value": "46.15%"
+        }
+      ],
+      "met": 0,
+      "total": 5,
+      "eligible_numerically": false
+    },
+    "window_start": "Mar/26",
+    "window_end": "Ago/26"
+  },
+  "projection": {
+    "total": 20,
+    "answered": 15,
+    "ir": 75.0,
+    "n_evaluated": 13,
+    "ma": 6.88,
+    "solved": 11,
+    "is_pct": 84.62,
+    "deal_yes": 6,
+    "in_pct": 46.15,
+    "ar": 7.03,
+    "label": "Boa",
+    "label_color": "#B345F7",
+    "ra1000": {
+      "criteria": [
+        {
+          "label": "Avaliações ≥ 50",
+          "ok": false,
+          "value": "13"
+        },
+        {
+          "label": "Índice de Resposta ≥ 90%",
+          "ok": false,
+          "value": "75.0%"
+        },
+        {
+          "label": "Índice de Solução ≥ 90%",
+          "ok": false,
+          "value": "84.62%"
+        },
+        {
+          "label": "Nota do Consumidor ≥ 7",
+          "ok": false,
+          "value": "6.88"
+        },
+        {
+          "label": "Voltaria a Negócio ≥ 70%",
+          "ok": false,
+          "value": "46.15%"
+        }
+      ],
+      "met": 0,
+      "total": 5,
+      "eligible_numerically": false
+    },
+    "window_start": "Abr/26",
+    "window_end": "Set/26",
+    "day_of_month": 20,
+    "days_in_month": 30,
+    "month_progress_pct": 66.7
+  },
+  "monthly": [
+    {
+      "month_key": "2026-03",
+      "is_current": false,
+      "total_raw": 2,
+      "removed": 1,
+      "active": 1,
+      "total": 1,
+      "answered": 1,
+      "ir": 100.0,
+      "n_evaluated": 1,
+      "ma": 9,
+      "solved": 1,
+      "is_pct": 100.0,
+      "deal_yes": 1,
+      "in_pct": 100.0,
+      "ar": 9.7,
+      "label": "Sem Reputação Definida",
+      "label_color": "#8B7FA3",
+      "ra1000": {
+        "criteria": [
+          {
+            "label": "Avaliações ≥ 50",
+            "ok": false,
+            "value": "1"
+          },
+          {
+            "label": "Índice de Resposta ≥ 90%",
+            "ok": true,
+            "value": "100.0%"
+          },
+          {
+            "label": "Índice de Solução ≥ 90%",
+            "ok": true,
+            "value": "100.0%"
+          },
+          {
+            "label": "Nota do Consumidor ≥ 7",
+            "ok": true,
+            "value": "9"
+          },
+          {
+            "label": "Voltaria a Negócio ≥ 70%",
+            "ok": true,
+            "value": "100.0%"
+          }
+        ],
+        "met": 4,
+        "total": 5,
+        "eligible_numerically": false
+      },
+      "month_label": "Mar/26",
+      "eval_rate": 100.0,
+      "sla_manual": null,
+      "origin_counts": {
+        "Sem tag": 1
+      },
+      "categoria_counts": {
+        "Sem motivo": 1
+      }
+    },
+    {
+      "month_key": "2026-04",
+      "is_current": false,
+      "total_raw": 2,
+      "removed": 0,
+      "active": 2,
+      "total": 2,
+      "answered": 1,
+      "ir": 50.0,
+      "n_evaluated": 1,
+      "ma": 5,
+      "solved": 1,
+      "is_pct": 100.0,
+      "deal_yes": 0,
+      "in_pct": 0.0,
+      "ar": 5.5,
+      "label": "Sem Reputação Definida",
+      "label_color": "#8B7FA3",
+      "ra1000": {
+        "criteria": [
+          {
+            "label": "Avaliações ≥ 50",
+            "ok": false,
+            "value": "1"
+          },
+          {
+            "label": "Índice de Resposta ≥ 90%",
+            "ok": false,
+            "value": "50.0%"
+          },
+          {
+            "label": "Índice de Solução ≥ 90%",
+            "ok": true,
+            "value": "100.0%"
+          },
+          {
+            "label": "Nota do Consumidor ≥ 7",
+            "ok": false,
+            "value": "5"
+          },
+          {
+            "label": "Voltaria a Negócio ≥ 70%",
+            "ok": false,
+            "value": "0.0%"
+          }
+        ],
+        "met": 1,
+        "total": 5,
+        "eligible_numerically": false
+      },
+      "month_label": "Abr/26",
+      "eval_rate": 50.0,
+      "sla_manual": null,
+      "origin_counts": {
+        "Sem tag": 2
+      },
+      "categoria_counts": {
+        "Sem motivo": 2
+      }
+    },
+    {
+      "month_key": "2026-05",
+      "is_current": false,
+      "total_raw": 3,
+      "removed": 0,
+      "active": 3,
+      "total": 3,
+      "answered": 3,
+      "ir": 100.0,
+      "n_evaluated": 3,
+      "ma": 7.67,
+      "solved": 3,
+      "is_pct": 100.0,
+      "deal_yes": 2,
+      "in_pct": 66.67,
+      "ar": 8.63,
+      "label": "Sem Reputação Definida",
+      "label_color": "#8B7FA3",
+      "ra1000": {
+        "criteria": [
+          {
+            "label": "Avaliações ≥ 50",
+            "ok": false,
+            "value": "3"
+          },
+          {
+            "label": "Índice de Resposta ≥ 90%",
+            "ok": true,
+            "value": "100.0%"
+          },
+          {
+            "label": "Índice de Solução ≥ 90%",
+            "ok": true,
+            "value": "100.0%"
+          },
+          {
+            "label": "Nota do Consumidor ≥ 7",
+            "ok": true,
+            "value": "7.67"
+          },
+          {
+            "label": "Voltaria a Negócio ≥ 70%",
+            "ok": false,
+            "value": "66.67%"
+          }
+        ],
+        "met": 3,
+        "total": 5,
+        "eligible_numerically": false
+      },
+      "month_label": "Mai/26",
+      "eval_rate": 100.0,
+      "sla_manual": null,
+      "origin_counts": {
+        "Sem tag": 3
+      },
+      "categoria_counts": {
+        "Sem motivo": 3
+      }
+    },
+    {
+      "month_key": "2026-06",
+      "is_current": false,
+      "total_raw": 3,
+      "removed": 0,
+      "active": 3,
+      "total": 3,
+      "answered": 3,
+      "ir": 100.0,
+      "n_evaluated": 2,
+      "ma": 6.5,
+      "solved": 1,
+      "is_pct": 50.0,
+      "deal_yes": 1,
+      "in_pct": 50.0,
+      "ar": 6.45,
+      "label": "Sem Reputação Definida",
+      "label_color": "#8B7FA3",
+      "ra1000": {
+        "criteria": [
+          {
+            "label": "Avaliações ≥ 50",
+            "ok": false,
+            "value": "2"
+          },
+          {
+            "label": "Índice de Resposta ≥ 90%",
+            "ok": true,
+            "value": "100.0%"
+          },
+          {
+            "label": "Índice de Solução ≥ 90%",
+            "ok": false,
+            "value": "50.0%"
+          },
+          {
+            "label": "Nota do Consumidor ≥ 7",
+            "ok": false,
+            "value": "6.5"
+          },
+          {
+            "label": "Voltaria a Negócio ≥ 70%",
+            "ok": false,
+            "value": "50.0%"
+          }
+        ],
+        "met": 1,
+        "total": 5,
+        "eligible_numerically": false
+      },
+      "month_label": "Jun/26",
+      "eval_rate": 66.7,
+      "sla_manual": null,
+      "origin_counts": {
+        "Sem tag": 3
+      },
+      "categoria_counts": {
+        "Sem motivo": 3
+      }
+    },
+    {
+      "month_key": "2026-07",
+      "is_current": false,
+      "total_raw": 4,
+      "removed": 0,
+      "active": 4,
+      "total": 4,
+      "answered": 3,
+      "ir": 75.0,
+      "n_evaluated": 3,
+      "ma": 7.67,
+      "solved": 3,
+      "is_pct": 100.0,
+      "deal_yes": 2,
+      "in_pct": 66.67,
+      "ar": 8.13,
+      "label": "Sem Reputação Definida",
+      "label_color": "#8B7FA3",
+      "ra1000": {
+        "criteria": [
+          {
+            "label": "Avaliações ≥ 50",
+            "ok": false,
+            "value": "3"
+          },
+          {
+            "label": "Índice de Resposta ≥ 90%",
+            "ok": false,
+            "value": "75.0%"
+          },
+          {
+            "label": "Índice de Solução ≥ 90%",
+            "ok": true,
+            "value": "100.0%"
+          },
+          {
+            "label": "Nota do Consumidor ≥ 7",
+            "ok": true,
+            "value": "7.67"
+          },
+          {
+            "label": "Voltaria a Negócio ≥ 70%",
+            "ok": false,
+            "value": "66.67%"
+          }
+        ],
+        "met": 2,
+        "total": 5,
+        "eligible_numerically": false
+      },
+      "month_label": "Jul/26",
+      "eval_rate": 75.0,
+      "sla_manual": null,
+      "origin_counts": {
+        "Sem tag": 4
+      },
+      "categoria_counts": {
+        "Sem motivo": 4
+      }
+    },
+    {
+      "month_key": "2026-08",
+      "is_current": false,
+      "total_raw": 5,
+      "removed": 0,
+      "active": 5,
+      "total": 5,
+      "answered": 3,
+      "ir": 60.0,
+      "n_evaluated": 3,
+      "ma": 5.5,
+      "solved": 2,
+      "is_pct": 66.67,
+      "deal_yes": 0,
+      "in_pct": 0.0,
+      "ar": 4.85,
+      "label": "Sem Reputação Definida",
+      "label_color": "#8B7FA3",
+      "ra1000": {
+        "criteria": [
+          {
+            "label": "Avaliações ≥ 50",
+            "ok": false,
+            "value": "3"
+          },
+          {
+            "label": "Índice de Resposta ≥ 90%",
+            "ok": false,
+            "value": "60.0%"
+          },
+          {
+            "label": "Índice de Solução ≥ 90%",
+            "ok": false,
+            "value": "66.67%"
+          },
+          {
+            "label": "Nota do Consumidor ≥ 7",
+            "ok": false,
+            "value": "5.5"
+          },
+          {
+            "label": "Voltaria a Negócio ≥ 70%",
+            "ok": false,
+            "value": "0.0%"
+          }
+        ],
+        "met": 0,
+        "total": 5,
+        "eligible_numerically": false
+      },
+      "month_label": "Ago/26",
+      "eval_rate": 60.0,
+      "sla_manual": "8 dias e 5 horas",
+      "origin_counts": {
+        "Comercial": 1,
+        "Produto": 2,
+        "Sem tag": 2,
+        "CSM": 1,
+        "Aluno": 1
+      },
+      "categoria_counts": {
+        "Produto": 1,
+        "Atendimento": 1,
+        "Sem motivo": 3
+      }
+    },
+    {
+      "month_key": "2026-09",
+      "is_current": true,
+      "total_raw": 3,
+      "removed": 0,
+      "active": 3,
+      "total": 3,
+      "answered": 2,
+      "ir": 66.67,
+      "n_evaluated": 1,
+      "ma": 9,
+      "solved": 1,
+      "is_pct": 100.0,
+      "deal_yes": 1,
+      "in_pct": 100.0,
+      "ar": 9.03,
+      "label": "Sem Reputação Definida",
+      "label_color": "#8B7FA3",
+      "ra1000": {
+        "criteria": [
+          {
+            "label": "Avaliações ≥ 50",
+            "ok": false,
+            "value": "1"
+          },
+          {
+            "label": "Índice de Resposta ≥ 90%",
+            "ok": false,
+            "value": "66.67%"
+          },
+          {
+            "label": "Índice de Solução ≥ 90%",
+            "ok": true,
+            "value": "100.0%"
+          },
+          {
+            "label": "Nota do Consumidor ≥ 7",
+            "ok": true,
+            "value": "9"
+          },
+          {
+            "label": "Voltaria a Negócio ≥ 70%",
+            "ok": true,
+            "value": "100.0%"
+          }
+        ],
+        "met": 3,
+        "total": 5,
+        "eligible_numerically": false
+      },
+      "month_label": "Set/26",
+      "eval_rate": 33.3,
+      "sla_manual": null,
+      "origin_counts": {
+        "Suporte Técnico": 1,
+        "CSM": 1,
+        "Aluno": 2
+      },
+      "categoria_counts": {
+        "Cobrança": 1,
+        "Suporte": 1,
+        "Acesso": 1
+      }
+    }
+  ],
+  "origin": {
+    "Suporte Técnico": 1,
+    "CSM": 2,
+    "Aluno": 3,
+    "Comercial": 1,
+    "Produto": 2,
+    "Sem tag": 15
+  },
+  "channel": {
+    "SITE": 11,
+    "APP": 4,
+    "MOBILE": 4,
+    "MANUAL": 2
+  },
+  "status": {
+    "ANSWERED": 2,
+    "PENDING": 3,
+    "FINISHED": 14,
+    "FINISHED_NOT_EVALUATED": 1,
+    "Moderada": 1
+  },
+  "daily": [
+    {
+      "date": "2026-06-09",
+      "count": 1,
+      "avg_score": null
+    },
+    {
+      "date": "2026-06-18",
+      "count": 1,
+      "avg_score": 9
+    },
+    {
+      "date": "2026-06-26",
+      "count": 1,
+      "avg_score": 4
+    },
+    {
+      "date": "2026-07-03",
+      "count": 1,
+      "avg_score": null
+    },
+    {
+      "date": "2026-07-14",
+      "count": 1,
+      "avg_score": 8
+    },
+    {
+      "date": "2026-07-22",
+      "count": 1,
+      "avg_score": 5
+    },
+    {
+      "date": "2026-07-30",
+      "count": 1,
+      "avg_score": 10
+    },
+    {
+      "date": "2026-08-12",
+      "count": 1,
+      "avg_score": null
+    },
+    {
+      "date": "2026-08-14",
+      "count": 1,
+      "avg_score": 7.5
+    },
+    {
+      "date": "2026-08-20",
+      "count": 2,
+      "avg_score": 6
+    },
+    {
+      "date": "2026-08-28",
+      "count": 1,
+      "avg_score": 3
+    },
+    {
+      "date": "2026-09-05",
+      "count": 1,
+      "avg_score": 9
+    },
+    {
+      "date": "2026-09-10",
+      "count": 1,
+      "avg_score": null
+    },
+    {
+      "date": "2026-09-18",
+      "count": 1,
+      "avg_score": null
+    }
+  ],
+  "tags": [
+    "Suporte Técnico",
+    "CSM",
+    "Aluno",
+    "Comercial",
+    "Produto"
+  ],
+  "categorias": [
+    "Cobrança",
+    "Suporte",
+    "Acesso",
+    "Produto",
+    "Atendimento"
+  ],
+  "responsaveis": [
+    "Ana",
+    "Bruno",
+    "Carla",
+    "Diego",
+    "Eva"
+  ],
+  "custom_statuses": [
+    {
+      "name": "Moderada",
+      "color": "#8B7FA3"
+    },
+    {
+      "name": "Removida",
+      "color": "#FF6B6D"
+    }
+  ],
+  "recent": [
+    {
+      "id": "9000001",
+      "title": "Cobrança indevida após cancelamento do plano",
+      "created": "2026-09-18T10:15:00",
+      "status": "ANSWERED",
+      "evaluated": false,
+      "score": null,
+      "solved": false,
+      "dealAgain": null,
+      "userCity": "São Paulo",
+      "userState": "SP",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": [
+        "Suporte Técnico"
+      ],
+      "categoria": "Cobrança",
+      "responsavel": "Ana",
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000002",
+      "title": "Demora no suporte técnico para liberar acesso",
+      "created": "2026-09-10T14:32:00",
+      "status": "PENDING",
+      "evaluated": false,
+      "score": null,
+      "solved": false,
+      "dealAgain": null,
+      "userCity": "Curitiba",
+      "userState": "PR",
+      "complainOrigin": "APP",
+      "interactions": [],
+      "tag_origem": [
+        "CSM",
+        "Aluno"
+      ],
+      "categoria": "Suporte",
+      "responsavel": "Bruno",
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000003",
+      "title": "Problema resolvido rapidamente pelo CSM",
+      "created": "2026-09-05T09:00:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 9,
+      "solved": true,
+      "dealAgain": true,
+      "userCity": "Belo Horizonte",
+      "userState": "MG",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        },
+        {
+          "type": "FINAL_ANSWER"
+        }
+      ],
+      "tag_origem": [
+        "Aluno"
+      ],
+      "categoria": "Acesso",
+      "responsavel": "Carla",
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000004",
+      "title": "Sistema fora do ar durante a prova",
+      "created": "2026-08-28T20:11:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 3,
+      "solved": false,
+      "dealAgain": false,
+      "userCity": "Recife",
+      "userState": "PE",
+      "complainOrigin": "MOBILE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": [
+        "Comercial",
+        "Produto"
+      ],
+      "categoria": "Produto",
+      "responsavel": "Diego",
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000005",
+      "title": "Atendimento comercial confuso sobre planos",
+      "created": "2026-08-20T16:45:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 6,
+      "solved": true,
+      "dealAgain": false,
+      "userCity": "Porto Alegre",
+      "userState": "RS",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        },
+        {
+          "type": "REPLY"
+        }
+      ],
+      "tag_origem": [
+        "Produto"
+      ],
+      "categoria": "Atendimento",
+      "responsavel": "Eva",
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "manual-000000000002",
+      "source": "manual",
+      "title": "Reclamação manual moderada",
+      "userCity": null,
+      "userState": null,
+      "status": "Moderada",
+      "created": "2026-08-20T00:00:00",
+      "score": null,
+      "evaluated": false,
+      "solved": false,
+      "dealAgain": false,
+      "complainOrigin": "MANUAL",
+      "interactions": [],
+      "tag_origem": [],
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "manual-000000000001",
+      "source": "manual",
+      "title": "Reclamação manual com nota",
+      "userCity": null,
+      "userState": null,
+      "status": "FINISHED",
+      "created": "2026-08-14T00:00:00",
+      "score": 7.5,
+      "evaluated": true,
+      "solved": true,
+      "dealAgain": false,
+      "complainOrigin": "MANUAL",
+      "interactions": [],
+      "tag_origem": [
+        "CSM",
+        "Aluno"
+      ],
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000006",
+      "title": "Reembolso não processado",
+      "created": "2026-08-12T11:20:00",
+      "status": "FINISHED_NOT_EVALUATED",
+      "evaluated": false,
+      "score": null,
+      "solved": true,
+      "dealAgain": null,
+      "userCity": "Salvador",
+      "userState": "BA",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000007",
+      "title": "Excelente suporte na resolução do boleto",
+      "created": "2026-07-30T13:05:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 10,
+      "solved": true,
+      "dealAgain": true,
+      "userCity": "Fortaleza",
+      "userState": "CE",
+      "complainOrigin": "APP",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000008",
+      "title": "Aplicativo trava ao enviar atividade",
+      "created": "2026-07-22T08:40:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 5,
+      "solved": true,
+      "dealAgain": false,
+      "userCity": "Campinas",
+      "userState": "SP",
+      "complainOrigin": "MOBILE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000009",
+      "title": "Não recebi certificado do curso",
+      "created": "2026-07-14T17:55:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 8,
+      "solved": true,
+      "dealAgain": true,
+      "userCity": "Manaus",
+      "userState": "AM",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000010",
+      "title": "Cobrança em duplicidade no cartão",
+      "created": "2026-07-03T12:00:00",
+      "status": "PENDING",
+      "evaluated": false,
+      "score": null,
+      "solved": false,
+      "dealAgain": null,
+      "userCity": "Brasília",
+      "userState": "DF",
+      "complainOrigin": "SITE",
+      "interactions": [],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000011",
+      "title": "Professor não respondeu dúvidas da turma",
+      "created": "2026-06-26T15:10:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 4,
+      "solved": false,
+      "dealAgain": false,
+      "userCity": "Goiânia",
+      "userState": "GO",
+      "complainOrigin": "APP",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000012",
+      "title": "Suporte resolveu no mesmo dia",
+      "created": "2026-06-18T09:30:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 9,
+      "solved": true,
+      "dealAgain": true,
+      "userCity": "Florianópolis",
+      "userState": "SC",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000013",
+      "title": "Dificuldade para cancelar assinatura",
+      "created": "2026-06-09T19:00:00",
+      "status": "ANSWERED",
+      "evaluated": false,
+      "score": null,
+      "solved": false,
+      "dealAgain": null,
+      "userCity": "Niterói",
+      "userState": "RJ",
+      "complainOrigin": "MOBILE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000014",
+      "title": "Erro no boleto gerado com valor errado",
+      "created": "2026-05-27T10:45:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 7,
+      "solved": true,
+      "dealAgain": true,
+      "userCity": "Vitória",
+      "userState": "ES",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000015",
+      "title": "Plataforma lenta em horário de pico",
+      "created": "2026-05-15T21:20:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 6,
+      "solved": true,
+      "dealAgain": false,
+      "userCity": "São Paulo",
+      "userState": "SP",
+      "complainOrigin": "APP",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000016",
+      "title": "Ótimo atendimento do time de CSM",
+      "created": "2026-05-02T14:00:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 10,
+      "solved": true,
+      "dealAgain": true,
+      "userCity": "Curitiba",
+      "userState": "PR",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000017",
+      "title": "Sem resposta há mais de duas semanas",
+      "created": "2026-04-24T11:11:00",
+      "status": "PENDING",
+      "evaluated": false,
+      "score": null,
+      "solved": false,
+      "dealAgain": null,
+      "userCity": "Recife",
+      "userState": "PE",
+      "complainOrigin": "SITE",
+      "interactions": [],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000018",
+      "title": "Curso não ficou disponível na data prometida",
+      "created": "2026-04-10T08:15:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 5,
+      "solved": true,
+      "dealAgain": false,
+      "userCity": "Belo Horizonte",
+      "userState": "MG",
+      "complainOrigin": "MOBILE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    },
+    {
+      "id": "9000019",
+      "title": "Resolvido rápido, equipe muito atenciosa",
+      "created": "2026-03-29T16:40:00",
+      "status": "FINISHED",
+      "evaluated": true,
+      "score": 9,
+      "solved": true,
+      "dealAgain": true,
+      "userCity": "Porto Alegre",
+      "userState": "RS",
+      "complainOrigin": "SITE",
+      "interactions": [
+        {
+          "type": "ANSWER"
+        }
+      ],
+      "tag_origem": null,
+      "categoria": null,
+      "responsavel": null,
+      "first_seen": "2026-09-20T12:00:00",
+      "last_seen": "2026-09-20T12:00:00",
+      "deactivated_at": null
+    }
+  ]
+}
