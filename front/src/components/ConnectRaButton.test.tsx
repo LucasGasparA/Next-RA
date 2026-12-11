@@ -92,6 +92,36 @@ describe('ConnectRaButton', () => {
     expect(await screen.findByText('Não recebi o token a tempo. Tente conectar de novo.')).toBeInTheDocument();
   });
 
+  it('cancelar com a resposta da extensão já a caminho não salva nem avisa', async () => {
+    let release: (() => void) | null = null;
+    const { posts, onConnected } = setup((_id, msg) => (msg.type === 'ping' ? { ok: true } : { refresh_token: 'rt-late' }));
+    const cb = (window as unknown as { chrome: { runtime: { sendMessage: (...a: unknown[]) => void } } }).chrome.runtime;
+    const orig = cb.sendMessage;
+    cb.sendMessage = (id: unknown, msg: unknown, done: unknown) => {
+      if ((msg as { type: string }).type === 'getToken') {
+        release = () => (done as (r: unknown) => void)({ refresh_token: 'rt-late' });
+        return;
+      }
+      orig(id, msg, done);
+    };
+    await userEvent.click(await screen.findByRole('button', { name: 'Conectar ao Reclame Aqui' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
+    await vi.waitFor(() => expect(release).not.toBeNull());
+    release!();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(posts).toEqual([]);
+    expect(onConnected).not.toHaveBeenCalled();
+    expect(screen.queryByText('Conectado ao Reclame Aqui')).toBeNull();
+  });
+
+  it('o link de instalação aponta para o README no GitHub', async () => {
+    setup(null);
+    await userEvent.click(await screen.findByRole('button', { name: 'Conectar ao Reclame Aqui' }));
+    const a = await screen.findByRole('link', { name: 'repositório' });
+    expect(a).toHaveAttribute('href', 'https://github.com/LucasGasparA/Next-RA/tree/main/extensao');
+    expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   it('cancelar volta ao botão', async () => {
     setup((_id, msg) => (msg.type === 'ping' ? { ok: true } : { refresh_token: null }));
     await userEvent.click(await screen.findByRole('button', { name: 'Conectar ao Reclame Aqui' }));

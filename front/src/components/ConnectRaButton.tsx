@@ -23,6 +23,8 @@ export function ConnectRaButton({ onConnected }: Props) {
 
   async function start() {
     setError(null);
+    const ctl = new AbortController();
+    abort.current = ctl;
     const id = config.data?.raExtensionId ?? null;
     if (!id) {
       setPhase('missing');
@@ -30,13 +32,12 @@ export function ConnectRaButton({ onConnected }: Props) {
     }
     setPhase('checking');
     const present = await pingExtension(id);
+    if (ctl.signal.aborted) return;
     if (!present) {
       setPhase('missing');
       return;
     }
     const requestedAt = Date.now();
-    const ctl = new AbortController();
-    abort.current = ctl;
     window.open('https://www.reclameaqui.com.br/', '_blank');
     setPhase('waiting');
     let token: string;
@@ -47,6 +48,7 @@ export function ConnectRaButton({ onConnected }: Props) {
       setPhase('idle');
       return;
     }
+    if (ctl.signal.aborted) return;
     setPhase('saving');
     try {
       await api.post('/api/token', { refresh_token: token });
@@ -77,7 +79,11 @@ export function ConnectRaButton({ onConnected }: Props) {
           <p style={{ margin: '0 0 6px' }}>Não encontrei a extensão neste navegador. Para instalar:</p>
           <ol style={{ margin: '0 0 10px', paddingLeft: 18 }}>
             <li>
-              Baixe a pasta <code>extensao</code> do repositório.
+              Baixe a pasta <code>extensao</code> do{' '}
+              <a href="https://github.com/LucasGasparA/Next-RA/tree/main/extensao" target="_blank" rel="noopener noreferrer">
+                repositório
+              </a>
+              .
             </li>
             <li>
               Abra <code>chrome://extensions</code> e ative o Modo do desenvolvedor.

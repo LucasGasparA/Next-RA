@@ -20,7 +20,11 @@ chrome.runtime.onMessage.addListener((msg) => {
 
 
 // Conversa com a página do Next RA (externally_connectable).
-chrome.runtime.onMessageExternal.addListener((msg, _sender, sendResponse) => {
+chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
+  if (!isAllowedOrigin(senderOrigin(sender))) {
+    sendResponse({ ok: false });
+    return false;
+  }
   if (!msg) return false;
   if (msg.type === "ping") {
     sendResponse({ ok: true, version: chrome.runtime.getManifest().version });

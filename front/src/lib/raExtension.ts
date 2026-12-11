@@ -56,7 +56,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 export async function pollToken(id: string, requestedAt: number, signal: AbortSignal): Promise<string> {
   const deadline = Date.now() + POLL_MAX_MS;
   while (!signal.aborted && Date.now() < deadline) {
-    const res = await send(id, { type: 'getToken', requestedAt }, 1500);
+    const res = await send(id, { type: 'getToken', requestedAt }, 5000);
     const token = typeof res === 'object' && res !== null ? (res as { refresh_token?: unknown }).refresh_token : null;
     if (typeof token === 'string' && token) return token;
     await sleep(POLL_EVERY_MS, signal);

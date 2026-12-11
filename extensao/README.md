@@ -27,15 +27,29 @@ nada, mas vale confirmar antes de usar pra valer.
 3. Clique em **Carregar sem compactação** e selecione esta pasta (`extensao/`).
 4. Fixe o ícone da extensão na barra do navegador (ícone de peça de quebra-cabeça → pin).
 
-## Usar
+## Conectar pelo Next RA (recomendado)
+
+O ID da extensão é fixo (campo `key` do `manifest.json`):
+`cfbknkjpoemgbcibhadpolekmhidnnin`. O servidor do Next RA precisa ter esse
+valor na variável `RA_EXTENSION_ID`.
+
+1. No Next RA (como admin), clique em **Conectar ao Reclame Aqui** (tela de
+   configuração ou menu ⋮ > Trocar token).
+2. Uma aba do Reclame Aqui abre. Faça login como empresa.
+3. O resto é automático: a extensão entrega o `refresh_token` à página, que o
+   salva no servidor. Depois da entrega o token é apagado da extensão (o popup
+   fica vazio).
+
+A extensão só responde a `https://nextra.up.railway.app` e `http://localhost`.
+
+## Usar manualmente (alternativa)
 
 1. Com a extensão instalada, acesse o Reclame Aqui e faça login normalmente
    como empresa (com o login/senha e recaptcha de sempre — a extensão não
    muda a tela de login, só intercepta a chamada por trás).
 2. Clique no ícone da extensão. Se tudo deu certo, você verá o
    `refresh_token` já pronto, com botão **Baixar refresh_token.txt**.
-3. Salve esse arquivo na mesma pasta do `main.py` (substitui o arquivo
-   antigo, se existir).
+3. Copie o token (ou salve o arquivo) e cole em **Trocar token** no Next RA.
 
 ## Se não funcionar
 
