@@ -3,7 +3,9 @@ import express from 'express';
 import { createApp } from './app.js';
 import { env } from './env.js';
 import { frontDist } from './paths.js';
+import { ensureSeed } from './repos/seed.js';
 
+await ensureSeed();
 const app = createApp();
 
 if (env.NODE_ENV === 'production') {
