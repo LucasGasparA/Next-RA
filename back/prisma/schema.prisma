@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Complaint {
+  id            String    @id
+  data          Json
+  origins       String[]
+  categoria     String?
+  responsavel   String?
+  firstSeen     DateTime
+  lastSeen      DateTime
+  deactivatedAt DateTime?
+}
+
+model Tag {
+  name     String @id
+  position Int
+}
+
+model Categoria {
+  name     String @id
+  position Int
+}
+
+model Responsavel {
+  name     String @id
+  position Int
+}
+
+model CustomStatus {
+  name     String @id
+  color    String
+  position Int
+}
+
+model MonthlyOverride {
+  monthKey String  @id
+  sla      String?
+}
+
+model ArSnapshot {
+  date        DateTime @id @db.Date
+  at          DateTime
+  ar          Decimal?
+  ma          Decimal?
+  ir          Decimal?
+  isPct       Decimal?
+  inPct       Decimal?
+  label       String?
+  labelColor  String?
+  windowStart String?
+  windowEnd   String?
+  nEvaluated  Int?
+  total       Int?
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model User {
+  email     String    @id
+  role      String
+  addedBy   String?
+  addedAt   DateTime  @default(now())
+  lastLogin DateTime?
+}

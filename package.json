@@ -1,0 +1,14 @@
+{
+  "name": "next-ra",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "workspaces": ["back", "front"],
+  "scripts": {
+    "dev": "npm run dev -w back",
+    "build": "npm run build -w front && npm run build -w back",
+    "start": "npm run start -w back",
+    "test": "npm test -w back"
+  }
+}

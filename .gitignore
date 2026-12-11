@@ -7,3 +7,6 @@ __pycache__/
 refresh_token.txt
 data/
 .venv/
+node_modules/
+dist/
+.env
