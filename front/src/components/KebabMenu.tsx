@@ -18,6 +18,7 @@ export function KebabMenu({ user, onRefresh, onOpenReport, onOpenSettings }: Pro
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, right: 8 });
   const [refreshing, setRefreshing] = useState(false);
+  const inFlight = useRef(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const { theme, toggle } = useTheme();
@@ -58,11 +59,13 @@ export function KebabMenu({ user, onRefresh, onOpenReport, onOpenSettings }: Pro
   }, [open, close]);
 
   async function refresh() {
-    if (refreshing) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setRefreshing(true);
     try {
       await onRefresh();
     } finally {
+      inFlight.current = false;
       setRefreshing(false);
     }
   }

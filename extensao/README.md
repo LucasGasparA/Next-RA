@@ -51,7 +51,7 @@ O popup da extensão só mostra a versão; toda a ação começa no Next RA.
 
 ## Arquivos
 
-- `manifest.json`: MV3, permissões `scripting` e `tabs`, acesso a `*.reclameaqui.com.br`.
+- `manifest.json`: MV3, permissão `scripting` e acesso a `*.reclameaqui.com.br` (sem `tabs`).
 - `background.js`: recebe `ping`/`sync`, escolhe ou abre a aba e roda a busca.
 - `sync-logic.js`: `fetchAllInPage`, autocontida (é serializada pelo `executeScript`).
 - `token-logic.js`: lista de origens que podem falar com a extensão.

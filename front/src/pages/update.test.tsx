@@ -65,6 +65,8 @@ async function clickUpdate() {
   await userEvent.click(screen.getByRole('button', { name: 'Atualizar agora' }));
 }
 
+const V12 = { ok: true, version: '1.2' };
+
 const toastText = async (text: string) => expect(await screen.findByText(text)).toBeInTheDocument();
 
 beforeEach(() => setUnauthorizedHandler(() => undefined));
@@ -92,7 +94,7 @@ describe('Atualizar agora', () => {
   });
 
   it('extensão instalada mas sem ID configurado no servidor também mostra a instalação', async () => {
-    setup({ extensionId: null, ext: () => ({ ok: true }) });
+    setup({ extensionId: null, ext: () => V12 });
     await clickUpdate();
     expect(await screen.findByText('Instale a extensão do Next RA')).toBeInTheDocument();
   });
@@ -117,7 +119,7 @@ describe('Atualizar agora', () => {
     let release: (() => void) | null = null;
     setup({
       ext: (_id, msg) => {
-        if (msg.type === 'ping') return { ok: true };
+        if (msg.type === 'ping') return V12;
         return undefined; // responde depois
       },
     });
@@ -140,7 +142,7 @@ describe('Atualizar agora', () => {
     [{ error: 'not_logged_in' }, 'Faça login no Reclame Aqui (área da empresa) neste navegador e tente de novo.'],
     [{ error: 'http', status: 403 }, 'O Reclame Aqui recusou a busca (status 403). Tente de novo em instantes.'],
   ])('erro da extensão %j vira mensagem e não chama /api/ingest', async (res, message) => {
-    const { calls } = setup({ ext: (_id, msg) => (msg.type === 'ping' ? { ok: true } : res) });
+    const { calls } = setup({ ext: (_id, msg) => (msg.type === 'ping' ? V12 : res) });
     await clickUpdate();
     await toastText(message);
     expect(calls.some((c) => c.url === '/api/ingest')).toBe(false);
@@ -148,12 +150,51 @@ describe('Atualizar agora', () => {
 
   it('extensão que não responde em 3 min: mensagem de demora', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    const { calls } = setup({ ext: (_id, msg) => (msg.type === 'ping' ? { ok: true } : undefined) });
+    const { calls } = setup({ ext: (_id, msg) => (msg.type === 'ping' ? V12 : undefined) });
     await clickUpdate();
     await waitFor(() => expect(screen.getAllByText('Atualizando a partir do Reclame Aqui…').length).toBeGreaterThan(0));
     await vi.advanceTimersByTimeAsync(3 * 60 * 1000 + 10);
     await toastText('O Reclame Aqui demorou para responder. Tente de novo.');
     expect(calls.some((c) => c.url === '/api/ingest')).toBe(false);
+  });
+
+  it.each([
+    ['1.1', { ok: true, version: '1.1' }],
+    ['sem versão', { ok: true }],
+  ])('extensão antiga (%s): modal pedindo para atualizar, sem sync', async (_n, ping) => {
+    const { calls, sent } = setup({ ext: (_id, msg) => (msg.type === 'ping' ? ping : undefined) });
+    await clickUpdate();
+    expect(await screen.findByText('Atualize a extensão do Next RA')).toBeInTheDocument();
+    expect(
+      screen.getByText('Atualize a extensão: em chrome://extensions remova a antiga e carregue a pasta extensao (versão 1.2).'),
+    ).toBeInTheDocument();
+    expect(sent.map((s) => s.msg.type)).toEqual(['ping']);
+    expect(calls.some((c) => c.url === '/api/ingest')).toBe(false);
+  });
+
+  it('versões novas passam (1.10 > 1.2, 2.0)', async () => {
+    const { versionAtLeast } = await import('../lib/raExtension');
+    expect(versionAtLeast('1.2', '1.2')).toBe(true);
+    expect(versionAtLeast('1.10', '1.2')).toBe(true);
+    expect(versionAtLeast('2.0', '1.2')).toBe(true);
+    expect(versionAtLeast('1.1', '1.2')).toBe(false);
+    expect(versionAtLeast('0', '1.2')).toBe(false);
+  });
+
+  it('timeout informado pela extensão usa a mesma mensagem de demora', async () => {
+    setup({ ext: (_id, msg) => (msg.type === 'ping' ? V12 : { error: 'timeout' }) });
+    await clickUpdate();
+    await toastText('O Reclame Aqui demorou para responder. Tente de novo.');
+  });
+
+  it('dois cliques seguidos disparam um só sync', async () => {
+    const { sent } = setup({ ext: (_id, msg) => (msg.type === 'ping' ? V12 : { ok: true, items: [], complete: false }) });
+    await userEvent.click(await screen.findByRole('button', { name: 'Mais opções' }));
+    const btn = screen.getByRole('button', { name: 'Atualizar agora' });
+    btn.click();
+    btn.click();
+    await toastText('Atualizado: 184 reclamações');
+    expect(sent.filter((s) => s.msg.type === 'sync')).toHaveLength(1);
   });
 
   it('modo demo: usa /api/refresh, sem extensão', async () => {

@@ -6,7 +6,9 @@ const dir = (f: string) => readFileSync(fileURLToPath(new URL(`../../../extensao
 
 type Result = { ok?: true; items?: Array<Record<string, unknown>>; complete?: boolean; error?: string; status?: number };
 interface Deps {
-  fetch: (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<Response>;
+  fetch: (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<Response>;
+  pageTimeoutMs?: number;
+  deadlineAt?: number;
   storage: { getItem: (k: string) => string | null };
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
@@ -126,6 +128,34 @@ describe('fetchAllInPage (extensão)', () => {
     expect(await run(vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))))).toEqual({ error: 'network' });
   });
 
+  it('página que não responde é abortada em pageTimeoutMs: timeout', async () => {
+    const hung = vi.fn(
+      (_url: string, init: { signal?: AbortSignal }) =>
+        new Promise<Response>((_res, rej) => init.signal!.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')))),
+    );
+    const r = await run(hung as unknown as Deps['fetch'], validTk, { pageTimeoutMs: 20, now: () => Date.now(), storage: storageWith(jwt(Date.now() / 1000 + 3600)) });
+    expect(r).toEqual({ error: 'timeout' });
+  });
+
+  it('cada página leva um signal; prazo total vencido para a coleta com timeout', async () => {
+    let t = NOW;
+    const f = vi.fn(async (url: string, init: { signal?: AbortSignal }) => {
+      expect(init.signal).toBeInstanceOf(AbortSignal);
+      t += 60_000; // cada página "leva" 1 min
+      const index = Number(new URL(url).searchParams.get('index'));
+      return json({ count: 1000, data: page(index, 10) });
+    });
+    const r = await run(f as unknown as Deps['fetch'], validTk, { now: () => t, deadlineAt: NOW + 150_000 });
+    expect(r).toEqual({ error: 'timeout' });
+    expect(f).toHaveBeenCalledTimes(3);
+  });
+
+  it('prazo já vencido: não chama a API', async () => {
+    const f = fakeApi([{ count: 1, data: [{ id: '1' }] }]);
+    expect(await run(f, validTk, { deadlineAt: NOW - 1 })).toEqual({ error: 'timeout' });
+    expect(f).not.toHaveBeenCalled();
+  });
+
   it('é autocontida (executeScript serializa só o código da função)', async () => {
     // Recria a função a partir do próprio texto, sem nada do escopo do arquivo.
     const rebuilt = new Function(`return (${fetchAllInPage.toString()})`)() as typeof fetchAllInPage;
@@ -136,7 +166,7 @@ describe('fetchAllInPage (extensão)', () => {
 
 describe('background: mensagens externas', () => {
   type Listener = (msg: unknown, sender: unknown, sendResponse: (r: unknown) => void) => boolean;
-  function load(executeResult: unknown, tabs: Array<Record<string, unknown>> = [{ id: 7, url: 'https://www.reclameaqui.com.br/area-da-empresa/x' }]) {
+  function load(executeResult: unknown | (() => never), tabs: Array<Record<string, unknown>> = [{ id: 7, url: 'https://www.reclameaqui.com.br/area-da-empresa/x' }]) {
     let listener: Listener | null = null;
     const chrome = {
       runtime: {
@@ -151,7 +181,12 @@ describe('background: mensagens externas', () => {
         remove: vi.fn((_id: number, cb?: () => void) => cb?.()),
         onUpdated: { addListener: vi.fn(), removeListener: vi.fn() },
       },
-      scripting: { executeScript: vi.fn(async () => [{ result: executeResult }]) },
+      scripting: {
+        executeScript: vi.fn(async () => {
+          if (typeof executeResult === 'function') (executeResult as () => never)();
+          return [{ result: executeResult }];
+        }),
+      },
     };
     const importScripts = (...files: string[]) => {
       for (const f of files) new Function('module', 'chrome', dir(f).replace(/^(async )?function (\w+)/gm, 'globalThis.$2 = $2; $1function $2'))(undefined, chrome);
@@ -163,6 +198,14 @@ describe('background: mensagens externas', () => {
       });
     return { chrome, send };
   }
+
+  it('manifest: só a permissão scripting, mesmo key/ID e as mesmas origens', () => {
+    const m = JSON.parse(dir('manifest.json'));
+    expect(m.permissions).toEqual(['scripting']);
+    expect(m.host_permissions).toEqual(['https://*.reclameaqui.com.br/*']);
+    expect(m.key).toMatch(/^MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyeR4/);
+    expect(m.externally_connectable.matches).toEqual(['https://nextra.up.railway.app/*', 'http://localhost/*']);
+  });
 
   it('ping responde a versão 1.2', async () => {
     const { send } = load(null);
@@ -180,7 +223,9 @@ describe('background: mensagens externas', () => {
     const res = { ok: true, items: [{ id: '1' }], complete: true };
     const { send, chrome } = load(res);
     expect(await send({ type: 'sync' }, 'http://localhost:5173')).toEqual(res);
-    expect(chrome.scripting.executeScript).toHaveBeenCalledWith(expect.objectContaining({ target: { tabId: 7 }, world: 'MAIN' }));
+    expect(chrome.scripting.executeScript).toHaveBeenCalledWith(
+      expect.objectContaining({ target: { tabId: 7 }, world: 'MAIN', args: [{ deadlineAt: expect.any(Number) }] }),
+    );
     expect(chrome.tabs.create).not.toHaveBeenCalled();
     expect(chrome.tabs.remove).not.toHaveBeenCalled();
   });
@@ -195,6 +240,21 @@ describe('background: mensagens externas', () => {
       expect(await p).toEqual(res);
       expect(chrome.tabs.create).toHaveBeenCalledWith({ url: 'https://www.reclameaqui.com.br/area-da-empresa/', active: false });
       expect(chrome.scripting.executeScript).toHaveBeenCalledWith(expect.objectContaining({ target: { tabId: 99 }, world: 'MAIN' }));
+      expect(chrome.tabs.remove).toHaveBeenCalledWith(99, expect.any(Function));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('falha do script na aba que a extensão abriu (login/desafio/outro domínio) vira not_logged_in e a aba fecha', async () => {
+    vi.useFakeTimers();
+    try {
+      const { send, chrome } = load(() => {
+        throw new Error('Cannot access contents of the page');
+      }, []);
+      const p = send({ type: 'sync' }, 'https://nextra.up.railway.app');
+      await vi.runAllTimersAsync();
+      expect(await p).toEqual({ error: 'not_logged_in' });
       expect(chrome.tabs.remove).toHaveBeenCalledWith(99, expect.any(Function));
     } finally {
       vi.useRealTimers();

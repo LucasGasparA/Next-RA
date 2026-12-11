@@ -1,13 +1,19 @@
 import { Modal } from './Modal';
 
 /** Passos para instalar a extensão do Next RA (precisa dela para o "Atualizar agora"). */
-export function ExtensionInstallModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ExtensionInstallModal({ open, outdated, onClose }: { open: boolean; outdated?: boolean; onClose: () => void }) {
   return (
-    <Modal open={open} onClose={onClose} title="Instale a extensão do Next RA">
-      <p className="panel-note" style={{ marginBottom: 6 }}>
-        Não encontrei a extensão neste navegador. Ela busca as reclamações no Reclame Aqui (logado neste navegador) quando
-        você clica em Atualizar agora. Para instalar:
-      </p>
+    <Modal open={open} onClose={onClose} title={outdated ? 'Atualize a extensão do Next RA' : 'Instale a extensão do Next RA'}>
+      {outdated ? (
+        <p className="panel-note" style={{ marginBottom: 6 }} role="alert">
+          Atualize a extensão: em chrome://extensions remova a antiga e carregue a pasta extensao (versão 1.2).
+        </p>
+      ) : (
+        <p className="panel-note" style={{ marginBottom: 6 }}>
+          Não encontrei a extensão neste navegador. Ela busca as reclamações no Reclame Aqui (logado neste navegador)
+          quando você clica em Atualizar agora. Para instalar:
+        </p>
+      )}
       <ol style={{ margin: '0 0 14px', paddingLeft: 18, fontSize: 13, lineHeight: 1.6 }}>
         <li>
           Baixe a pasta <code>extensao</code> do{' '}

@@ -79,13 +79,55 @@ describe('POST /api/ingest', () => {
     [{ items: [], complete: 'yes' }, 'Requisição inválida: envie {items, complete}.'],
     [{ items: [{ title: 'sem id' }], complete: true }, 'Cada reclamação precisa de id ou legacyId.'],
     [{ items: [{ id: '' }], complete: true }, 'Cada reclamação precisa de id ou legacyId.'],
-    [{ items: [5], complete: true }, 'Requisição inválida: envie {items, complete}.'],
+    [{ items: [5], complete: true }, 'Reclamação 1 inválida.'],
+    [{ items: [{ id: '1' }, { id: '2', created: 1 }], complete: true }, 'Reclamação 2 inválida: campo "created" com formato inesperado.'],
+    [{ items: [{ id: '1', interactions: 5 }], complete: true }, 'Reclamação 1 inválida: campo "interactions" com formato inesperado.'],
+    [{ items: [{ id: '1', score: 'dez' }], complete: true }, 'Reclamação 1 inválida: campo "score" com formato inesperado.'],
+    [{ items: [{ id: '1', evaluated: 'sim' }], complete: true }, 'Reclamação 1 inválida: campo "evaluated" com formato inesperado.'],
+    [{ items: [{ id: '1', status: 3 }], complete: true }, 'Reclamação 1 inválida: campo "status" com formato inesperado.'],
+    [{ items: [{ id: { x: 1 } }], complete: true }, 'Reclamação 1 inválida: campo "id" com formato inesperado.'],
   ])('invalid body %j -> 400', async (body, error) => {
     const a = await agentAs(ADMIN);
     const r = await a.post('/api/ingest').send(body);
     expect(r.status).toBe(400);
     expect(r.body).toEqual({ ok: false, error });
     expect(await getSetting('last_sync')).toBeNull();
+  });
+
+  it('a malformed item never reaches the DB: the dashboard keeps working', async () => {
+    const a = await agentAs(ADMIN);
+    await a.post('/api/ingest').send({ items, complete: true });
+    const bad = await a.post('/api/ingest').send({ items: [{ ...items[0], created: 20260901, interactions: 'x' }], complete: false });
+    expect(bad.status).toBe(400);
+    const d = await a.get('/api/dashboard');
+    expect(d.status).toBe(200);
+    expect((await loadDb()).complaints['a1']!.created).toBe('2026-09-01T10:00:00');
+  });
+
+  it('null/missing optional fields and extra fields are accepted', async () => {
+    const a = await agentAs(ADMIN);
+    const r = await a.post('/api/ingest').send({
+      items: [{ id: 'n1', created: null, score: null, dealAgain: null, interactions: null, extra: { deep: [1] } }, { legacyId: 5 }],
+      complete: false,
+    });
+    expect(r.status).toBe(200);
+    expect((await loadDb()).complaints['n1']!.extra).toEqual({ deep: [1] });
+    expect((await a.get('/api/dashboard')).status).toBe(200);
+  });
+
+  it('complete=true with no items is refused while there are active complaints', async () => {
+    const a = await agentAs(ADMIN);
+    // Nothing stored yet: an empty complete listing is fine.
+    expect((await a.post('/api/ingest').send({ items: [], complete: true })).status).toBe(200);
+    await a.post('/api/ingest').send({ items, complete: true });
+    const r = await a.post('/api/ingest').send({ items: [], complete: true });
+    expect(r.status).toBe(400);
+    expect(r.body).toEqual({ ok: false, error: 'Nenhuma reclamação recebida; nada foi alterado.' });
+    const db = await loadDb();
+    expect(db.complaints['a1']!.deactivated_at).toBeNull();
+    expect(db.complaints['a2']!.deactivated_at).toBeNull();
+    // A partial empty listing is harmless and accepted.
+    expect((await a.post('/api/ingest').send({ items: [], complete: false })).status).toBe(200);
   });
 
   it('rejects more than 20000 items', async () => {

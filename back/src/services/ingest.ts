@@ -10,6 +10,14 @@ import { appendSnapshot } from '../repos/snapshots.js';
 // Valid from both back/src/services and back/dist/services.
 const SAMPLE_FILE = path.resolve(import.meta.dirname, '../../fixtures/sample_response.json');
 
+/** The upload was refused; nothing was written. */
+export class IngestRejected extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'IngestRejected';
+  }
+}
+
 /**
  * The server never calls Reclame Aqui (Cloudflare blocks server-side requests). The
  * complaints arrive from the browser (extension, POST /api/ingest) or, in demo mode,
@@ -22,6 +30,11 @@ export async function ingestComplaints(items: RawComplaint[], complete: boolean,
   // edit can't be undone even by a writer that bypasses the lock.
   const data = await dbMutex.run(async () => {
     const before = await loadDb();
+    // A "complete" empty listing would deactivate everything: almost surely a glitch, refuse it.
+    if (complete && fetchedIds.size === 0) {
+      const anyActive = Object.values(before.complaints).some((c) => c.source !== 'manual' && !c.deactivated_at);
+      if (anyActive) throw new IngestRejected('Nenhuma reclamação recebida; nada foi alterado.');
+    }
     await saveRefresh(before, mergeComplaints(before, items, complete, now), fetchedIds);
     return buildDashboardData(await loadDb(), now); // fresh state, edits included
   });

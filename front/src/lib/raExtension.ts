@@ -34,9 +34,26 @@ function send(id: string, msg: unknown, timeoutMs: number): Promise<unknown> {
   });
 }
 
-export async function pingExtension(id: string): Promise<boolean> {
+/** Versão da extensão instalada ('0' se ela não informar), ou null se ela não respondeu. */
+export async function pingExtension(id: string): Promise<string | null> {
   const res = await send(id, { type: 'ping' }, 1500);
-  return typeof res === 'object' && res !== null && (res as { ok?: unknown }).ok === true;
+  if (typeof res !== 'object' || res === null || (res as { ok?: unknown }).ok !== true) return null;
+  const v = (res as { version?: unknown }).version;
+  return typeof v === 'string' && v ? v : '0';
+}
+
+/** Primeira versão com o "sync" (a 1.1 só capturava token e ignora a mensagem). */
+export const MIN_EXTENSION_VERSION = '1.2';
+
+/** a >= b, comparando "1.10" > "1.2" por partes numéricas. */
+export function versionAtLeast(a: string, b: string): boolean {
+  const pa = a.split('.').map((x) => Number.parseInt(x, 10) || 0);
+  const pb = b.split('.').map((x) => Number.parseInt(x, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d > 0;
+  }
+  return true;
 }
 
 export type SyncResult =
@@ -52,7 +69,7 @@ export async function syncViaExtension(id: string, timeoutMs = SYNC_TIMEOUT_MS):
   if (typeof res !== 'object' || res === null) return { ok: false, error: 'unknown' };
   const r = res as { ok?: unknown; items?: unknown; complete?: unknown; error?: unknown; status?: unknown };
   if (r.ok === true && Array.isArray(r.items)) return { ok: true, items: r.items as Array<Record<string, unknown>>, complete: r.complete === true };
-  if (r.error === 'not_logged_in' || r.error === 'network') return { ok: false, error: r.error };
+  if (r.error === 'not_logged_in' || r.error === 'network' || r.error === 'timeout') return { ok: false, error: r.error };
   if (r.error === 'http') return { ok: false, error: 'http', status: typeof r.status === 'number' ? r.status : undefined };
   return { ok: false, error: 'unknown' };
 }

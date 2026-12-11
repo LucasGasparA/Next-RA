@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { DashboardFooter, HeroStrip, StatusLine } from '../components/DashboardChrome';
 import { LoadError } from '../components/LoadError';
 import { Dock, loadTab, saveTab, TABS, type TabId } from '../components/Dock';
@@ -13,7 +13,7 @@ import { GeneralTab } from '../tabs/GeneralTab';
 import { MonthlyTab } from '../tabs/MonthlyTab';
 import { Ra1000Tab } from '../tabs/Ra1000Tab';
 import { VolumeTab } from '../tabs/VolumeTab';
-import { ExtensionMissingError, updateNow } from '../lib/updateNow';
+import { ExtensionMissingError, ExtensionOutdatedError, updateNow } from '../lib/updateNow';
 import type { DashboardData, Snapshot } from '../types';
 
 export const EMPTY_STATE_TEXT =
@@ -39,25 +39,30 @@ export function DashboardPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const [tab, setTab] = useState<TabId>(loadTab);
-  const [installOpen, setInstallOpen] = useState(false);
+  const [install, setInstall] = useState<null | 'missing' | 'outdated'>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  // A ref (não o estado) barra um segundo clique antes do re-render.
+  const inFlight = useRef(false);
 
   const d = dash.data;
   if (!d) return dash.isError ? <LoadError error={dash.error} onRetry={() => void dash.refetch()} /> : null;
 
   async function refresh() {
-    if (syncing || !d) return;
+    if (inFlight.current || !d) return;
+    inFlight.current = true;
     setSyncing(true);
     try {
       const total = await updateNow(d.demo);
       await qc.invalidateQueries({ queryKey: ['dashboard'] });
       toast.show(`Atualizado: ${total} ${total === 1 ? 'reclamação' : 'reclamações'}`, 'ok');
     } catch (err) {
-      if (err instanceof ExtensionMissingError) setInstallOpen(true);
+      if (err instanceof ExtensionMissingError) setInstall('missing');
+      else if (err instanceof ExtensionOutdatedError) setInstall('outdated');
       else toast.show(err instanceof Error ? err.message : String(err), 'error');
     } finally {
+      inFlight.current = false;
       setSyncing(false);
     }
   }
@@ -97,7 +102,7 @@ export function DashboardPage() {
       ) : (
         <p className="empty-state">{EMPTY_STATE_TEXT}</p>
       )}
-      <ExtensionInstallModal open={installOpen} onClose={() => setInstallOpen(false)} />
+      <ExtensionInstallModal open={install !== null} outdated={install === 'outdated'} onClose={() => setInstall(null)} />
       <ReportModal open={reportOpen} onClose={() => setReportOpen(false)} />
       <SettingsModal data={d.data} open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>

@@ -6,7 +6,9 @@
 // vem injetado em `deps`. Carregada no service worker via importScripts e nos
 // testes via `module`.
 //
-// Resultado: {ok:true, items, complete} | {error:'not_logged_in'} | {error:'http', status} | {error:'network'}
+// `deps` só tem funções nos testes; o background passa só dados (JSON): {deadlineAt}.
+// Resultado: {ok:true, items, complete} | {error:'not_logged_in'} | {error:'http', status}
+//          | {error:'network'} | {error:'timeout'}
 async function fetchAllInPage(deps) {
   const d = deps || {};
   const fetchImpl = d.fetch || ((url, init) => fetch(url, init));
@@ -15,6 +17,11 @@ async function fetchAllInPage(deps) {
   const sleep = d.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   // O site pode estar renovando o token bem nessa hora: espera um pouco por um válido.
   const waitMs = typeof d.waitMs === "number" ? d.waitMs : 10000;
+  // Limites de tempo: cada página até 30 s; tudo até deadlineAt (padrão: 2 min a partir de agora).
+  const pageTimeoutMs = typeof d.pageTimeoutMs === "number" ? d.pageTimeoutMs : 30000;
+  const deadlineAt = typeof d.deadlineAt === "number" ? d.deadlineAt : nowMs() + 120000;
+  const setTimer = d.setTimeout || ((fn, ms) => setTimeout(fn, ms));
+  const clearTimer = d.clearTimeout || ((t) => clearTimeout(t));
 
   const COMPANY_ID = "p1Btc0t8z6-PpaR3";
   const URL_BASE = "https://iosearch.reclameaqui.com.br/raichu-io-site-search-v1/complains/company";
@@ -51,7 +58,7 @@ async function fetchAllInPage(deps) {
   }
 
   let token = freshToken();
-  for (let waited = 0; !token && waited < waitMs; waited += 500) {
+  for (let waited = 0; !token && waited < waitMs && nowMs() < deadlineAt; waited += 500) {
     await sleep(500);
     token = freshToken();
   }
@@ -64,9 +71,18 @@ async function fetchAllInPage(deps) {
   const body = JSON.stringify({ filtroModeracao: null, filtroStatusDeAvaliacao: null });
 
   for (;;) {
+    const remaining = deadlineAt - nowMs();
+    if (remaining <= 0) return { error: "timeout" };
     const qs =
       "index=" + index + "&deleted=bool:false&offset=" + PAGE_SIZE + "&company=" + COMPANY_ID + "&order=created&orderType=desc";
     let resp;
+    let payload;
+    const ctl = new AbortController();
+    let timedOut = false;
+    const timer = setTimer(() => {
+      timedOut = true;
+      ctl.abort();
+    }, Math.min(pageTimeoutMs, remaining));
     try {
       resp = await fetchImpl(URL_BASE + "?" + qs, {
         method: "POST",
@@ -78,17 +94,20 @@ async function fetchAllInPage(deps) {
           "Content-Type": "application/json",
         },
         body,
+        signal: ctl.signal,
       });
+      if (resp.status === 401) return { error: "not_logged_in" };
+      if (!resp.ok) return { error: "http", status: resp.status };
+      try {
+        payload = await resp.json();
+      } catch (e) {
+        if (timedOut) return { error: "timeout" };
+        return { error: "http", status: resp.status };
+      }
     } catch (e) {
-      return { error: "network" };
-    }
-    if (resp.status === 401) return { error: "not_logged_in" };
-    if (!resp.ok) return { error: "http", status: resp.status };
-    let payload;
-    try {
-      payload = await resp.json();
-    } catch (e) {
-      return { error: "http", status: resp.status };
+      return { error: timedOut ? "timeout" : "network" };
+    } finally {
+      clearTimer(timer);
     }
     const page = (payload && Array.isArray(payload.data) && payload.data) || [];
     if (payload && payload.count !== undefined && payload.count !== null) totalExpected = payload.count;
