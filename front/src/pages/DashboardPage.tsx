@@ -2,10 +2,30 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api';
+import { DashboardFooter, HeroStrip, StatusLine } from '../components/DashboardChrome';
 import { Dock, loadTab, saveTab, TABS, type TabId } from '../components/Dock';
 import { TokenModal } from '../components/TokenModal';
 import { useDashboard } from '../hooks/useMe';
-import { isAdmin } from '../types';
+import { GeneralTab } from '../tabs/GeneralTab';
+import { MonthlyTab } from '../tabs/MonthlyTab';
+import { Ra1000Tab } from '../tabs/Ra1000Tab';
+import { VolumeTab } from '../tabs/VolumeTab';
+import { isAdmin, type DashboardData, type Snapshot } from '../types';
+
+function TabContent({ id, data, snapshots }: { id: TabId; data: DashboardData; snapshots: Snapshot[] }) {
+  switch (id) {
+    case 'geral':
+      return <GeneralTab data={data} snapshots={snapshots} />;
+    case 'mensal':
+      return <MonthlyTab data={data} />;
+    case 'volume':
+      return <VolumeTab data={data} />;
+    case 'ra1000':
+      return <Ra1000Tab data={data} />;
+    case 'reclamacoes':
+      return null; // Task 10
+  }
+}
 
 export function DashboardPage() {
   const dash = useDashboard();
@@ -49,9 +69,14 @@ export function DashboardPage() {
       <div className="bg-glow"></div>
       <Dock tab={tab} onTab={selectTab} user={d.user} onRefresh={refresh} onOpenToken={() => setTokenOpen(true)} />
       <div className="wrap">
+        <StatusLine data={d.data} />
+        <HeroStrip data={d.data} />
         {TABS.map((t) => (
-          <div key={t.id} className="tab-panel" data-tab={t.id} hidden={t.id !== tab}></div>
+          <div key={t.id} className="tab-panel" data-tab={t.id} hidden={t.id !== tab}>
+            <TabContent id={t.id} data={d.data} snapshots={d.snapshots} />
+          </div>
         ))}
+        <DashboardFooter />
       </div>
       <TokenModal open={tokenOpen} onClose={() => setTokenOpen(false)} />
     </>

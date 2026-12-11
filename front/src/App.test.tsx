@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { setUnauthorizedHandler } from './api';
+import dashboardSep from './test/fixtures/dashboard_sep.json';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -15,7 +16,7 @@ function mockApi(role: 'super' | 'admin' | 'usuario', extra: Record<string, unkn
     'fetch',
     vi.fn(async (url: string) => {
       if (url === '/api/me') return json(user);
-      if (url === '/api/dashboard') return json({ data: {}, snapshots: [], hasToken: true, demo: false, user, ...extra });
+      if (url === '/api/dashboard') return json({ data: dashboardSep, snapshots: [], hasToken: true, demo: false, user, ...extra });
       return json({ ok: true });
     }),
   );
